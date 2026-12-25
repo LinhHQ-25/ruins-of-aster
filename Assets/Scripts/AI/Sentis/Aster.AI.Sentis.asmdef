@@ -1,0 +1,25 @@
+{
+    "name": "Aster.AI.Sentis",
+    "rootNamespace": "Aster.AI",
+    "references": [
+        "Aster.AI.Bridge",
+        "Unity.InferenceEngine"
+    ],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": false,
+    "precompiledReferences": [],
+    "autoReferenced": false,
+    "defineConstraints": [
+        "ASTER_SENTIS"
+    ],
+    "versionDefines": [
+        {
+            "name": "com.unity.ai.inference",
+            "expression": "2.2.0",
+            "define": "ASTER_SENTIS"
+        }
+    ],
+    "noEngineReferences": false
+}

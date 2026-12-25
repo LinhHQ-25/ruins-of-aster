@@ -1,0 +1,1147 @@
+{
+ "movers": {
+  "A_GateDoorL": {
+   "type": "hinge",
+   "angle": 88.0
+  },
+  "A_GateDoorR": {
+   "type": "hinge",
+   "angle": -88.0
+  },
+  "A_SideGateS": {
+   "type": "hinge",
+   "angle": 88.0
+  },
+  "A_SideGateN": {
+   "type": "hinge",
+   "angle": -88.0
+  },
+  "A_SanctDoorL": {
+   "type": "hinge",
+   "angle": 84.0
+  },
+  "A_SanctDoorR": {
+   "type": "hinge",
+   "angle": -84.0
+  },
+  "A_GateBolt": {
+   "type": "slide",
+   "distance": 2.95
+  },
+  "A_Shutter": {
+   "type": "slide",
+   "distance": 1.75
+  },
+  "A_Sluice": {
+   "type": "slide",
+   "distance": 0.5
+  },
+  "A_LockBar": {
+   "type": "hinge",
+   "angle": 47.0
+  },
+  "I_GateLever_Arm": {
+   "type": "hinge",
+   "angle": 100.0
+  },
+  "I_ShutterLever_Arm": {
+   "type": "hinge",
+   "angle": 100.0
+  },
+  "I_MachineLever_Arm": {
+   "type": "hinge",
+   "angle": 100.0
+  },
+  "A_ValveWheel": {
+   "type": "spin",
+   "angle": 540.0
+  },
+  "A_Banjo": {
+   "type": "hinge",
+   "angle": 0.0,
+   "driven": true
+  },
+  "A_BanjoCarriage": {
+   "type": "slide",
+   "distance": 0.6,
+   "driven": true
+  },
+  "A_LineShaft": {
+   "type": "spin",
+   "angle": 360.0
+  },
+  "A_DialDrum0": {
+   "type": "step",
+   "angle": 72.0
+  },
+  "A_DialDrum1": {
+   "type": "step",
+   "angle": 72.0
+  },
+  "A_DialDrum2": {
+   "type": "step",
+   "angle": 72.0
+  },
+  "A_TurnRotor0": {
+   "type": "step",
+   "angle": -90.0
+  },
+  "A_TurnPin0": {
+   "type": "slide",
+   "distance": 0.12
+  },
+  "A_TurnRotor1": {
+   "type": "step",
+   "angle": -90.0
+  },
+  "A_TurnPin1": {
+   "type": "slide",
+   "distance": 0.12
+  },
+  "A_TurnRotor2": {
+   "type": "step",
+   "angle": -90.0
+  },
+  "A_TurnPin2": {
+   "type": "slide",
+   "distance": 0.12
+  },
+  "A_TurnRotor3": {
+   "type": "step",
+   "angle": -90.0
+  },
+  "A_TurnPin3": {
+   "type": "slide",
+   "distance": 0.12
+  },
+  "A_TurnRotor4": {
+   "type": "step",
+   "angle": -90.0
+  },
+  "A_TurnPin4": {
+   "type": "slide",
+   "distance": 0.12
+  },
+  "A_MirrorYoke0": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_MirrorPin0": {
+   "type": "slide",
+   "distance": 0.1
+  },
+  "A_MirrorYoke1": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_MirrorPin1": {
+   "type": "slide",
+   "distance": 0.1
+  },
+  "A_MirrorYoke2": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_MirrorPin2": {
+   "type": "slide",
+   "distance": 0.1
+  },
+  "A_AmberFrame": {
+   "type": "hinge",
+   "angle": -85.0
+  },
+  "A_Banner": {
+   "type": "hinge",
+   "angle": 72.0
+  },
+  "A_Postern": {
+   "type": "hinge",
+   "angle": -88.0
+  },
+  "A_ForestSluiceWheel": {
+   "type": "spin",
+   "angle": 720.0
+  },
+  "A_ForestSluiceGate": {
+   "type": "slide",
+   "distance": 0.62
+  },
+  "A_RingStone0": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_RingStone1": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_RingStone2": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_RingStone3": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_RingStone4": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_RingStone5": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_RingStone6": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_RingStone7": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_PoolHatchL": {
+   "type": "hinge",
+   "angle": -100.0
+  },
+  "A_PoolHatchR": {
+   "type": "hinge",
+   "angle": -100.0
+  },
+  "A_ShortcutHatch": {
+   "type": "hinge",
+   "angle": -92.0
+  },
+  "A_Weir0": {
+   "type": "slide",
+   "distance": 0.075
+  },
+  "A_Weir1": {
+   "type": "slide",
+   "distance": 0.075
+  },
+  "A_Bucket": {
+   "type": "slide",
+   "distance": 1.35
+  },
+  "A_WorkshopDoor": {
+   "type": "slide",
+   "distance": 2.5500000000000003
+  },
+  "A_FallSlab": {
+   "type": "hinge",
+   "angle": -110.0
+  },
+  "A_FallLever": {
+   "type": "hinge",
+   "angle": 70.0
+  },
+  "A_FallGateTop": {
+   "type": "slide",
+   "distance": 0.55
+  },
+  "A_DrawerWheel0": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_DrawerWheel1": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_DrawerWheel2": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_Drawer": {
+   "type": "slide",
+   "distance": 0.34
+  },
+  "A_Shrine2Hand0": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_Shrine2Hand1": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_Shrine2Panel": {
+   "type": "slide",
+   "distance": 0.32
+  },
+  "A_FinalWheel0": {
+   "type": "spin",
+   "angle": 540.0
+  },
+  "A_Regulator0": {
+   "type": "slide",
+   "distance": 0.45
+  },
+  "A_FinalWheel1": {
+   "type": "spin",
+   "angle": 540.0
+  },
+  "A_Regulator1": {
+   "type": "slide",
+   "distance": 0.45
+  },
+  "A_FinalWheel2": {
+   "type": "spin",
+   "angle": 540.0
+  },
+  "A_Regulator2": {
+   "type": "slide",
+   "distance": 0.45
+  },
+  "A_DawnYoke0": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_DawnCloth0": {
+   "type": "slide",
+   "distance": 1.2
+  },
+  "A_DawnYoke1": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_DawnCloth1": {
+   "type": "slide",
+   "distance": 1.2
+  },
+  "A_DawnYoke2": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_DawnCloth2": {
+   "type": "slide",
+   "distance": 1.2
+  },
+  "I_StarSluice_Arm": {
+   "type": "hinge",
+   "angle": 100.0
+  },
+  "A_SunDrum": {
+   "type": "spin",
+   "angle": 90.0
+  },
+  "A_Altar": {
+   "type": "hinge",
+   "angle": 82.0
+  },
+  "A_AlcoveGrate": {
+   "type": "slide",
+   "distance": 2.5
+  },
+  "A_ObsDoor": {
+   "type": "slide",
+   "distance": 2.25
+  },
+  "A_ArmRing0": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_ArmRing1": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_MoonMirror": {
+   "type": "hinge",
+   "angle": 153.49203709453954
+  },
+  "I_Sluice0_Arm": {
+   "type": "hinge",
+   "angle": 100.0
+  },
+  "I_Sluice1_Arm": {
+   "type": "hinge",
+   "angle": 100.0
+  },
+  "A_FloodGate0": {
+   "type": "slide",
+   "distance": 0.9
+  },
+  "A_FloodGate1": {
+   "type": "slide",
+   "distance": 0.9
+  },
+  "A_ShortcutDoor": {
+   "type": "hinge",
+   "angle": -88.0
+  },
+  "A_ShortcutBar": {
+   "type": "hinge",
+   "angle": 80.0
+  },
+  "A_TabletDoor": {
+   "type": "slide",
+   "distance": 1.6500000000000015
+  },
+  "A_SteleRestored": {
+   "type": "slide",
+   "distance": 0.0
+  },
+  "I_AltarPassage_Arm": {
+   "type": "hinge",
+   "angle": 100.0
+  },
+  "A_DigSoil": {
+   "type": "slide",
+   "distance": 0.3
+  },
+  "A_Shrine4Bell0": {
+   "type": "hinge",
+   "angle": 14.0
+  },
+  "A_Shrine4Bell1": {
+   "type": "hinge",
+   "angle": 14.0
+  },
+  "A_Shrine4Bell2": {
+   "type": "hinge",
+   "angle": 14.0
+  },
+  "A_Shrine4Bell3": {
+   "type": "hinge",
+   "angle": 14.0
+  },
+  "A_Shrine4Bell4": {
+   "type": "hinge",
+   "angle": 14.0
+  },
+  "A_Shrine4Bell5": {
+   "type": "hinge",
+   "angle": 14.0
+  },
+  "A_Shrine4Bell6": {
+   "type": "hinge",
+   "angle": 14.0
+  },
+  "A_Shrine4Bell7": {
+   "type": "hinge",
+   "angle": 14.0
+  },
+  "A_ShrineChest4": {
+   "type": "hinge",
+   "angle": -82.0
+  },
+  "A_Shrine0Mirror0": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_Shrine0Mirror1": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_Shrine0Mirror2": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_ShrineChest0": {
+   "type": "hinge",
+   "angle": -82.0
+  },
+  "A_Shrine3Statue0": {
+   "type": "step",
+   "angle": 90.0
+  },
+  "A_Shrine3Statue1": {
+   "type": "step",
+   "angle": 90.0
+  },
+  "A_Shrine3Statue2": {
+   "type": "step",
+   "angle": 90.0
+  },
+  "A_ShrineChest3": {
+   "type": "hinge",
+   "angle": -82.0
+  },
+  "A_Shrine1Board0": {
+   "type": "slide",
+   "distance": 0.12
+  },
+  "A_Shrine1Board1": {
+   "type": "slide",
+   "distance": 0.12
+  },
+  "A_Shrine1Board2": {
+   "type": "slide",
+   "distance": 0.12
+  },
+  "A_Shrine1Boat": {
+   "type": "slide",
+   "distance": 0.30000000000000004
+  },
+  "A_ShrineChest1": {
+   "type": "hinge",
+   "angle": -82.0
+  },
+  "A_ShrineChest5": {
+   "type": "hinge",
+   "angle": -82.0
+  },
+  "A_Shrine6Hand0": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_Shrine6Hand1": {
+   "type": "step",
+   "angle": 45.0
+  },
+  "A_Shrine7Bell0": {
+   "type": "hinge",
+   "angle": 16.0
+  },
+  "A_Shrine7Bell1": {
+   "type": "hinge",
+   "angle": 16.0
+  },
+  "A_Shrine7Bell2": {
+   "type": "hinge",
+   "angle": 16.0
+  },
+  "A_Shrine7Bell3": {
+   "type": "hinge",
+   "angle": 16.0
+  },
+  "A_Shrine7Bell4": {
+   "type": "hinge",
+   "angle": 16.0
+  },
+  "A_Shrine7Bell5": {
+   "type": "hinge",
+   "angle": 16.0
+  },
+  "A_Shrine7Bell6": {
+   "type": "hinge",
+   "angle": 16.0
+  },
+  "A_Shrine7Bell7": {
+   "type": "hinge",
+   "angle": 16.0
+  },
+  "A_ShrineChest7": {
+   "type": "hinge",
+   "angle": -82.0
+  }
+ },
+ "lights": [
+  {
+   "name": "L_CampLantern",
+   "kind": "lantern"
+  },
+  {
+   "name": "L_CampPostLantern",
+   "kind": "lantern"
+  },
+  {
+   "name": "L_GateLantern0",
+   "kind": "lantern"
+  },
+  {
+   "name": "L_GateLantern1",
+   "kind": "lantern"
+  },
+  {
+   "name": "L_PoolLantern0",
+   "kind": "lantern"
+  },
+  {
+   "name": "L_PoolLantern1",
+   "kind": "lantern"
+  },
+  {
+   "name": "L_MaintLantern",
+   "kind": "lantern"
+  },
+  {
+   "name": "L_Brazier_-5_16",
+   "kind": "brazier"
+  },
+  {
+   "name": "L_Brazier_-5_21",
+   "kind": "brazier"
+  },
+  {
+   "name": "L_Brazier_5_16",
+   "kind": "brazier"
+  },
+  {
+   "name": "L_Brazier_-3_25",
+   "kind": "brazier"
+  },
+  {
+   "name": "L_Brazier_3_25",
+   "kind": "brazier"
+  },
+  {
+   "name": "L_StepBrazier0",
+   "kind": "brazier"
+  },
+  {
+   "name": "L_StepBrazier1",
+   "kind": "brazier"
+  },
+  {
+   "name": "L_AltarStair",
+   "kind": "torch"
+  },
+  {
+   "name": "L_CisternTorch0",
+   "kind": "torch"
+  },
+  {
+   "name": "L_CisternTorch1",
+   "kind": "torch"
+  },
+  {
+   "name": "L_SteleRoomTorch",
+   "kind": "torch"
+  },
+  {
+   "name": "L_HallLantern",
+   "kind": "lantern_wall"
+  },
+  {
+   "name": "L_SanctBrazier0",
+   "kind": "brazier"
+  },
+  {
+   "name": "L_SanctBrazier1",
+   "kind": "brazier"
+  },
+  {
+   "name": "L_SanctInt0",
+   "kind": "brazier_floor"
+  },
+  {
+   "name": "L_SanctInt1",
+   "kind": "brazier_floor"
+  },
+  {
+   "name": "L_SanctInt2",
+   "kind": "brazier_floor"
+  },
+  {
+   "name": "L_SanctInt3",
+   "kind": "brazier_floor"
+  },
+  {
+   "name": "L_SanctInt4",
+   "kind": "brazier_floor"
+  },
+  {
+   "name": "L_WorkshopLantern",
+   "kind": "lantern_hang"
+  },
+  {
+   "name": "L_WorkshopLantern2",
+   "kind": "lantern"
+  },
+  {
+   "name": "L_CampLanternA",
+   "kind": "lantern"
+  },
+  {
+   "name": "L_CampLanternB",
+   "kind": "lantern"
+  },
+  {
+   "name": "L_CisternGrate1",
+   "kind": "grate"
+  },
+  {
+   "name": "L_CisternGrate2",
+   "kind": "grate"
+  },
+  {
+   "name": "L_ObsShaft",
+   "kind": "torch"
+  },
+  {
+   "name": "L_ObsBrazier0",
+   "kind": "brazier"
+  },
+  {
+   "name": "L_ObsBrazier1",
+   "kind": "brazier"
+  },
+  {
+   "name": "L_ObsDome",
+   "kind": "lantern"
+  },
+  {
+   "name": "L_Shrine0",
+   "kind": "lantern_wall"
+  },
+  {
+   "name": "L_Shrine3",
+   "kind": "lantern_wall"
+  }
+ ],
+ "emitters": [
+  "S_Waterfall",
+  "S_Wheel",
+  "S_Mechanism",
+  "S_Fountain",
+  "S_StreamTerrace",
+  "S_StreamTail",
+  "S_StreamRill",
+  "S_Reservoir",
+  "S_Sluice",
+  "S_SideGate",
+  "S_Regulator",
+  "S_Camp",
+  "S_Hall",
+  "S_SanctDoor",
+  "S_GateDoor",
+  "S_LockBar",
+  "S_Surge",
+  "S_CisternDrip",
+  "S_Camp2",
+  "S_ObsWind",
+  "S_BridgeCreak"
+ ],
+ "zones": [
+  "ZONE_Camp",
+  "ZONE_Court",
+  "ZONE_Hall",
+  "ZONE_Sanctuary",
+  "ZONE_Workshop",
+  "ZONE_Terrace",
+  "ZONE_Garden",
+  "ZONE_Forest",
+  "ZONE_Cistern",
+  "ZONE_SteleRoom",
+  "ZONE_Alcove",
+  "ZONE_Observatory"
+ ],
+ "water": {
+  "order": [
+   "W_F0",
+   "W_T0",
+   "W_F1a",
+   "W_F1b",
+   "W_T1",
+   "W_F2",
+   "W_T2",
+   "W_F3",
+   "W_Chute",
+   "W_Pit",
+   "W_Tail",
+   "W_Regulator",
+   "W_Overflow",
+   "W_Release",
+   "W_Cascade",
+   "W_Rill",
+   "W_Spout",
+   "W_Pool"
+  ],
+  "branch": [
+   "W_FB0",
+   "W_T3",
+   "W_FB1",
+   "W_T4",
+   "W_FB2",
+   "W_Basin",
+   "W_BucketPour"
+  ],
+  "cistern": [
+   "W_CisternA",
+   "W_CisternB",
+   "W_CisternC",
+   "W_CisternPoolC0",
+   "W_CisternPoolC1",
+   "W_CisternPoolC2"
+  ],
+  "cistern_levels": {
+   "floor": -4.5,
+   "walk": -4.35,
+   "crown": -0.35,
+   "corridor_floor": -4.8,
+   "surge": -3.55,
+   "low": -4.75
+  },
+  "basin": {
+   "floor": 2.8,
+   "full": 3.2199999999999998
+  },
+  "pool_floor": -0.25,
+  "pool_full": 0.32
+ },
+ "items": {
+  "I_Journal": {
+   "pos": [
+    -4.803553390593273,
+    -30.382842712474616,
+    0.78
+   ]
+  },
+  "I_Flashlight": {
+   "pos": [
+    -4.068162338159263,
+    -29.887867965644034,
+    0.78
+   ]
+  },
+  "I_Note0": {
+   "pos": [
+    4.4,
+    -28.4,
+    0.6259498451650143
+   ]
+  },
+  "I_Disc": {
+   "pos": [
+    -4.7,
+    -20.3,
+    0.98
+   ]
+  },
+  "I_Handle": {
+   "pos": [
+    33.18,
+    14.95,
+    3.762069160789251
+   ]
+  },
+  "I_Note2": {
+   "pos": [
+    31.9,
+    13.65,
+    3.265
+   ]
+  },
+  "I_RubKit": {
+   "pos": [
+    -8.45,
+    -29.55,
+    0.3738672281362315
+   ]
+  },
+  "I_Story12": {
+   "pos": [
+    5.8107882574200636,
+    -33.94548062675727,
+    1.1
+   ]
+  },
+  "I_Note1": {
+   "pos": [
+    -18.4,
+    1.9,
+    1.771309044212103
+   ]
+  },
+  "I_Gear4": {
+   "pos": [
+    -18.5,
+    -3.2,
+    1.285
+   ]
+  },
+  "I_Artifact6": {
+   "pos": [
+    -10.7,
+    3.85,
+    0.7457896727137268
+   ]
+  },
+  "I_Story14": {
+   "pos": [
+    -17.4,
+    5.41,
+    2.0
+   ]
+  },
+  "I_Gear5": {
+   "pos": [
+    -12.15,
+    -16.400000000000002,
+    1.4545182822644709
+   ]
+  },
+  "I_Story13": {
+   "pos": [
+    -11.049999999999999,
+    -16.3,
+    1.402
+   ]
+  },
+  "I_Story3": {
+   "pos": [
+    2.6,
+    -8.32,
+    0.6815000050961971
+   ]
+  },
+  "I_Story7": {
+   "pos": [
+    33.46199887252226,
+    13.95,
+    3.9699999999999998
+   ]
+  },
+  "I_Gear2": {
+   "pos": [
+    33.199999999999996,
+    15.15,
+    2.6809999579004944
+   ]
+  },
+  "I_Story8": {
+   "pos": [
+    30.98,
+    22.55,
+    3.952
+   ]
+  },
+  "I_Gear3": {
+   "pos": [
+    12.4,
+    19.099999999999998,
+    1.4045000480115413
+   ]
+  },
+  "I_Gear1": {
+   "pos": [
+    14.899999999999999,
+    19.43,
+    1.1709999579004944
+   ]
+  },
+  "I_Gear0": {
+   "pos": [
+    10.4,
+    18.919999999999998,
+    0.8644510529935361
+   ]
+  },
+  "I_Story6": {
+   "pos": [
+    9.482999817728997,
+    17.4,
+    2.1
+   ]
+  },
+  "I_Artifact8": {
+   "pos": [
+    -5.4,
+    23.0,
+    1.65
+   ]
+  },
+  "I_Story9": {
+   "pos": [
+    29.099999999999998,
+    26.0,
+    2.502
+   ]
+  },
+  "I_Artifact10": {
+   "pos": [
+    34.9,
+    34.0,
+    10.835635113716126
+   ]
+  },
+  "I_Story10": {
+   "pos": [
+    -13.2,
+    6.8,
+    -4.498
+   ]
+  },
+  "I_SealHalf1": {
+   "pos": [
+    -13.1,
+    18.9,
+    -4.498
+   ]
+  },
+  "I_Recorder": {
+   "pos": [
+    -2.6,
+    18.6,
+    -3.874132135529071
+   ]
+  },
+  "I_Story4": {
+   "pos": [
+    -1.4,
+    18.849999999999998,
+    -3.735
+   ]
+  },
+  "I_Story5": {
+   "pos": [
+    1.4,
+    13.0,
+    -4.501789031654597
+   ]
+  },
+  "I_Story17": {
+   "pos": [
+    12.95,
+    15.2,
+    -2.9
+   ]
+  },
+  "I_Artifact11": {
+   "pos": [
+    12.2,
+    18.3,
+    -4.5
+   ]
+  },
+  "I_Story15": {
+   "pos": [
+    -37.74,
+    25.0,
+    0.9647031124649498
+   ]
+  },
+  "I_Backpack": {
+   "pos": [
+    -55.9,
+    30.4,
+    14.663716294046388
+   ]
+  },
+  "I_Story16": {
+   "pos": [
+    -56.5,
+    29.9,
+    14.46571629404639
+   ]
+  },
+  "I_SealHalf0": {
+   "pos": [
+    -57.9,
+    31.9,
+    14.46571629404639
+   ]
+  },
+  "I_Artifact9": {
+   "pos": [
+    -36.4,
+    19.6,
+    0.1811222045573496
+   ]
+  }
+ },
+ "triggers": [
+  "TRIG_Camp",
+  "TRIG_CampSouth",
+  "TRIG_SteleRoom",
+  "TRIG_J0_19",
+  "TRIG_J0_16",
+  "TRIG_J0_17",
+  "TRIG_J1_16",
+  "TRIG_J1_17",
+  "TRIG_J1_19",
+  "TRIG_J2_19",
+  "TRIG_J2_16",
+  "TRIG_J2_18"
+ ],
+ "switchable": [
+  "COLX_CorridorA",
+  "COLX_CorridorB",
+  "COLX_CorridorC",
+  "COLX_FallCurtain",
+  "COLX_ForestMist"
+ ],
+ "version": 3,
+ "solid_movers": [
+  "A_AlcoveGrate",
+  "A_Altar",
+  "A_ObsDoor",
+  "A_PoolHatchL",
+  "A_PoolHatchR",
+  "A_Postern",
+  "A_ShortcutDoor",
+  "A_ShortcutHatch",
+  "A_TabletDoor",
+  "A_WorkshopDoor"
+ ],
+ "handedness_note": "angles are BLENDER right-handed degrees about the *_Axis empties; Unity converts using AX_ anchors.",
+ "solutions": {
+  "gate": [
+   0,
+   1,
+   2
+  ],
+  "mirrors": [
+   5,
+   3,
+   6
+  ],
+  "mirror_initial": [
+   0,
+   0,
+   0
+  ],
+  "turntables": [
+   [
+    3
+   ],
+   [
+    1,
+    3
+   ],
+   [
+    1
+   ],
+   [
+    3
+   ],
+   [
+    1
+   ]
+  ],
+  "turn_initial": [
+   1,
+   0,
+   2,
+   0,
+   0
+  ]
+ },
+ "materials": [
+  "M_Amber",
+  "M_Banner",
+  "M_Bark",
+  "M_Beam",
+  "M_Bronze",
+  "M_Canvas",
+  "M_Carved",
+  "M_CarvedBronze",
+  "M_Cloth",
+  "M_Collision",
+  "M_Flame",
+  "M_Foliage",
+  "M_Glass",
+  "M_GlyphInk",
+  "M_Grass",
+  "M_Ground",
+  "M_Iron",
+  "M_Ivy",
+  "M_Jade",
+  "M_Leather",
+  "M_Lily",
+  "M_Lumen",
+  "M_Mirror",
+  "M_Paper",
+  "M_Paving",
+  "M_Plaster",
+  "M_Rock",
+  "M_RoofSlate",
+  "M_RoofTile",
+  "M_Rope",
+  "M_Sandstone",
+  "M_Terracotta",
+  "M_Water",
+  "M_WaterFall",
+  "M_WaterFlow",
+  "M_Wood",
+  "M_WoodDark"
+ ]
+}

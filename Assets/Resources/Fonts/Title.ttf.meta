@@ -9,7 +9,9 @@ TrueTypeFontImporter:
   characterPadding: 1
   includeFontData: 1
   fontNames:
-  - DejaVu Serif
+  - Lora SemiBold
+  - Noto Serif
+  - Roboto
   fallbackFontReferences: []
   customCharacters: 
   fontRenderingMode: 0

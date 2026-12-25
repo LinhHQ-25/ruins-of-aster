@@ -1,11 +1,12 @@
 [Ll]ibrary/
 [Tt]emp/
 [Oo]bj/
-[Bb]uilds/
 [Ll]ogs/
+[Bb]uilds/
 [Uu]ser[Ss]ettings/
+NopBai/
+.utmp/
 .vs/
 *.csproj
 *.sln
-*.blend1
-.DS_Store
+*.zip

@@ -1,0 +1,324 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using Aster.Core;
+
+static class T
+{
+    static int pass, fail;
+    static void Check(bool ok, string name) { if (ok) pass++; else { fail++; Console.WriteLine("FAIL: " + name); } }
+
+    static int Main(string[] args)
+    {
+        string layoutPath = args.Length > 0 ? args[0] : "/home/claude/work/build/layout.json";
+        Flow(); Gate(); Gears(); Migration(); Texts(); Light(layoutPath); Playthrough(); WrongOrder(); Monkey();
+        Console.WriteLine($"passed {pass}, failed {fail}");
+        return fail == 0 ? 0 : 1;
+    }
+
+    static void Flow()
+    {
+        Check(Puzzle.Flow(Puzzle.TurnInitial, false).Wet.Count == 0, "valve closed -> dry");
+        var init = Puzzle.Flow(Puzzle.TurnInitial, true);
+        Check(!init.ReachesWheel && init.Spill == "W_SpillF0", "initial state spills at F0 end: " + init.Describe());
+        var sol = Puzzle.Flow(Puzzle.TurntableSolutionDefault(), true);
+        Check(sol.ReachesWheel, "solution reaches wheel");
+        Check(string.Join(",", sol.Wet) == "W_F0,W_T0,W_F1,W_T1,W_F2,W_T2,W_F3", "solution order " + sol.Describe());
+        Check(sol.Spill == null, "solution has no spill");
+        int solutions = 0;
+        for (int a = 0; a < 4; a++) for (int b = 0; b < 4; b++) for (int c = 0; c < 4; c++)
+        {
+            var r = Puzzle.Flow(new[] { a, b, c }, true);
+            if (r.ReachesWheel) { solutions++; Check(a == 3 && (b == 1 || b == 3) && c == 1, $"unexpected solution {a}{b}{c}"); }
+            else
+            {
+                Check(r.Spill != null, $"non-solution {a}{b}{c} must spill somewhere");
+                // water never appears after the block point
+                int idx = r.Wet.IndexOf("W_F3");
+                Check(idx < 0, $"no water on F3 when not connected {a}{b}{c}");
+                if (a != 3 && a != 0) Check(!r.Wet.Contains("W_F1"), $"F1 dry when T0 closed {a}{b}{c}");
+            }
+            Check(r.Wet.Count == r.Lengths.Count, "lengths parallel");
+        }
+        Check(solutions == 2, "exactly two rotation sets solve (T1 straight is symmetric): " + solutions);
+        var decoy = Puzzle.Flow(new[] { 0, 1, 1 }, true);
+        Check(decoy.Spill == "W_SpillD0" && decoy.Wet.Contains("W_D0"), "T0 at {N,E} sends water to the D0 drain: " + decoy.Describe());
+        var decoy2 = Puzzle.Flow(new[] { 3, 1, 0 }, true);
+        Check(decoy2.Spill == "W_SpillD2", "T2 at {N,E} sends water to D2: " + decoy2.Describe());
+        Check(Puzzle.TurnsNeeded(0, 1) == 2 && Puzzle.TurnsNeeded(1, 0) == 1 && Puzzle.TurnsNeeded(2, 2) == 3, "turns needed from initial");
+        // ports
+        var p = Puzzle.Ports(0, 3);
+        Check(p.Contains(Side.W) && p.Contains(Side.N), "elbow r3 = W,N");
+        p = Puzzle.Ports(1, 1);
+        Check(p.Contains(Side.E) && p.Contains(Side.W), "straight r1 = E,W");
+    }
+
+    static void Gate()
+    {
+        int ok = 0;
+        var s = ExpeditionState.NewGame();
+        for (int a = 0; a < 5; a++) for (int b = 0; b < 5; b++) for (int c = 0; c < 5; c++)
+        { s.dials = new[] { a, b, c }; if (Puzzle.GateCorrect(s)) ok++; }
+        Check(ok == 1, "single gate combination");
+        s.dials = new[] { 4, 4, 4 };
+        Check(!Puzzle.GateCorrect(s), "initial ancient marks are not a solution");
+    }
+
+    static void Gears()
+    {
+        Check(Math.Abs(Puzzle.GearSpeed(0) - 1f) < 1e-6, "large = wheel speed");
+        Check(Math.Abs(Puzzle.GearSpeed(1) + 1.5f) < 1e-6, "medium = -1.5x");
+        Check(Math.Abs(Puzzle.GearSpeed(2) - 2f) < 1e-6, "small = +2x");
+        var s = ExpeditionState.NewGame();
+        s.installed = new[] { true, true, true };
+        Check(!Puzzle.MachineCanRun(s), "no water -> machine cannot run");
+        s.waterReachedWheel = true;
+        Check(Puzzle.MachineCanRun(s), "water + gears -> can run");
+    }
+
+    static void Migration()
+    {
+        var v1 = new LegacyStateV1 { checkpoint = 2, gate = true, shutter = true, light = true, handle = true, valve = false, clue = true, disc = true, journal = true, hints = 3, seconds = 120 };
+        v1.rings = new[] { 0, 1, 2 };
+        var s = StateMigration.FromV1(v1);
+        Check(s.Valid(), "migrated valid");
+        Check(s.gateOpen && s.lightSolved && s.handle && !s.handleInstalled && !s.waterReachedWheel, "v1 progress kept");
+        Check(s.mirrors[0] == Puzzle.MirrorSolution[0] && s.mirrors[1] == Puzzle.MirrorSolution[1], "mirrors moved to solution");
+        Check(s.turns.SequenceEqual(Puzzle.TurnInitial), "turntables at initial when water not solved");
+        Check(s.checkpoint == 2 && s.hints == 3 && Math.Abs(s.seconds - 120) < 1e-3, "checkpoint/hints/time kept");
+        var v1b = new LegacyStateV1 { checkpoint = 3, finished = true };
+        var f = StateMigration.FromV1(v1b);
+        Check(f.finished && f.machineRunning && f.waterReachedWheel && f.lightSolved && f.gateOpen && f.AllGearsInstalled, "finished implies all");
+        Check(Puzzle.Flow(f.turns, f.valveOpen).ReachesWheel, "finished save has a connected water route");
+        Check(f.checkpoint == 4, "finished -> sanctuary checkpoint");
+        var bad = ExpeditionState.NewGame();
+        bad.checkpoint = 4;  // checkpoint beyond progress
+        StateMigration.Repair(bad);
+        Check(bad.checkpoint == 0, "repair clamps checkpoint to progress");
+        var g = ExpeditionState.NewGame(); g.installed[1] = true; StateMigration.Repair(g);
+        Check(g.gears[1], "installed implies carried");
+    }
+
+    static void Texts()
+    {
+        var s = ExpeditionState.NewGame();
+        foreach (Puzzle.Stage st in Enum.GetValues(typeof(Puzzle.Stage)))
+        {
+            Check(!string.IsNullOrEmpty(Puzzle.ZoneTitle(st)), "zone title " + st);
+        }
+        // walk through progress and make sure objectives/hints exist at every step
+        var steps = new List<Action<ExpeditionState>> {
+            x => {}, x => x.journal = true, x => x.disc = true, x => x.clue = true, x => x.gateOpen = true, x => x.shutterOpen = true,
+            x => x.lightSolved = true, x => x.handle = true, x => x.handleInstalled = true, x => x.valveOpen = true,
+            x => x.waterReachedWheel = true, x => x.installed = new[] { true, true, true }, x => x.machineRunning = true, x => x.finished = true };
+        foreach (var st in steps)
+        {
+            st(s);
+            Check(Puzzle.Objective(s).Length > 10, "objective at " + Puzzle.CurrentStage(s));
+            for (int t = 0; t < 3; t++) Check(Puzzle.Hint(s, t).Length > 5, "hint " + Puzzle.CurrentStage(s) + " tier " + t);
+        }
+        Check(Puzzle.CurrentStage(s) == Puzzle.Stage.Done, "final stage done");
+        // tier 0 never contains a solution word for the gate
+        var g = ExpeditionState.NewGame(); g.journal = g.disc = g.clue = true;
+        Check(!Puzzle.Hint(g, 0).Contains("Trái: Lá"), "tier-0 gate hint does not reveal answer");
+        Check(Puzzle.Hint(g, 2).Contains("Lá") && Puzzle.Hint(g, 2).Contains("Mặt trời"), "tier-2 gate hint reveals answer");
+    }
+
+    // ---------------------------------------------------------------- light geometry (Blender frame, from layout.json)
+    static double[] V(JsonElement e) => e.EnumerateArray().Select(x => x.GetDouble()).ToArray();
+    static double Dot(double[] a, double[] b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+    static double[] Sub(double[] a, double[] b) => new[] { a[0] - b[0], a[1] - b[1], a[2] - b[2] };
+    static double[] Add(double[] a, double[] b, double k = 1) => new[] { a[0] + b[0] * k, a[1] + b[1] * k, a[2] + b[2] * k };
+    static double Len(double[] a) => Math.Sqrt(Dot(a, a));
+
+    static void Light(string path)
+    {
+        if (!File.Exists(path)) { Check(false, "layout.json missing: " + path); return; }
+        var doc = JsonDocument.Parse(File.ReadAllText(path)).RootElement;
+        var sun = V(doc.GetProperty("sun_dir"));
+        var sky = V(doc.GetProperty("skylight"));
+        var mirrors = doc.GetProperty("mirrors").EnumerateArray().ToArray();
+        var rec = V(doc.GetProperty("receiver"));
+        double recR = doc.GetProperty("receiver_r").GetDouble();
+        var hall = doc.GetProperty("hall");
+        double[] hx = V(hall.GetProperty("x")), hy = V(hall.GetProperty("y"));
+        double floor = doc.GetProperty("hall_floor").GetDouble();
+        // initial normals = solved normals rotated back by solution notches
+        var mc = new List<double[]>(); var n0 = new List<double[]>(); var mr = new List<double>();
+        foreach (var m in mirrors)
+        {
+            var c = V(m.GetProperty("c")); var ns = V(m.GetProperty("normal_solved"));
+            int sol = m.GetProperty("solution").GetInt32();
+            mc.Add(c); n0.Add(RotZ(ns, -sol * Math.PI / 4)); mr.Add(m.GetProperty("r").GetDouble());
+        }
+        var solutions = new List<string>();
+        for (int a = 0; a < 8; a++) for (int b = 0; b < 8; b++)
+        {
+            var normals = new[] { RotZ(n0[0], a * Math.PI / 4), RotZ(n0[1], b * Math.PI / 4) };
+            var o = sky; var d = sun; bool hit = false;
+            for (int bounce = 0; bounce < 4; bounce++)
+            {
+                double best = 1e9; int what = -1; double[] nrm = null;
+                for (int i = 0; i < 2; i++)
+                {
+                    double den = Dot(d, normals[i]); if (Math.Abs(den) < 1e-9) continue;
+                    double t = Dot(Sub(mc[i], o), normals[i]) / den;
+                    if (t > 1e-4 && t < best && Len(Sub(Add(o, d, t), mc[i])) <= mr[i]) { best = t; what = i; nrm = normals[i]; }
+                }
+                var rn = new double[] { 0, -1, 0 };
+                double dr = Dot(d, rn);
+                if (Math.Abs(dr) > 1e-9) { double t = Dot(Sub(rec, o), rn) / dr; if (t > 1e-4 && t < best && Len(Sub(Add(o, d, t), rec)) <= recR) { best = t; what = 9; } }
+                // walls/floor (simplified box)
+                double tf = (floor - o[2]) / d[2];
+                if (d[2] < 0 && tf > 1e-4 && tf < best) { best = tf; what = -2; }
+                if (what == 9) { hit = true; break; }
+                if (what < 0) break;
+                if (Dot(d, nrm) > 0) break;   // back of the mirror
+                var p = Add(o, d, best);
+                d = Add(d, nrm, -2 * Dot(d, nrm)); o = p;
+            }
+            if (hit) solutions.Add(a + "," + b);
+        }
+        Check(solutions.Count == 1 && solutions[0] == "5,3", "light puzzle has exactly one solution (5,3): " + string.Join(" ", solutions));
+        Check(Puzzle.MirrorSolution[0] == 5 && Puzzle.MirrorSolution[1] == 3, "C# solution constant matches layout");
+    }
+
+    static double[] RotZ(double[] v, double a) => new[] { v[0] * Math.Cos(a) - v[1] * Math.Sin(a), v[0] * Math.Sin(a) + v[1] * Math.Cos(a), v[2] };
+
+    // ---------------------------------------------------------------- interaction rules (what Expedition calls)
+    static string J(ExpeditionState s) => JsonSerializer.Serialize(s, new JsonSerializerOptions { IncludeFields = true });
+
+    static Outcome U(ExpeditionState s, string id, Outcome expect, string why)
+    {
+        Check(Rules.Reachable(s, id), "reachable " + id + " (" + why + ")");
+        var r = Rules.Use(s, id);
+        Check(r.outcome == expect, why + ": " + id + " -> " + r.outcome + " (expected " + expect + ")");
+        return r.outcome;
+    }
+
+    static void Playthrough()
+    {
+        var s = ExpeditionState.NewGame();
+        Check(Rules.Prompt(s, "I_Journal") != null, "journal prompt at start");
+        U(s, "I_Journal", Outcome.PickedJournal, "camp");
+        Check(Rules.Prompt(s, "I_Journal") == null, "journal no longer usable");
+        U(s, "I_Flashlight", Outcome.PickedFlashlight, "camp");
+        U(s, "I_Note0", Outcome.PickedNote, "camp note");
+        U(s, "I_Disc", Outcome.PickedDisc, "pedestal");
+        Check(Puzzle.CurrentStage(s) == Puzzle.Stage.Clue, "stage clue");
+        Check(Rules.RecordClue(s, true) && s.arUsed && s.clue, "clue recorded via AR");
+        Check(!Rules.RecordClue(s, false), "clue only counted once");
+        U(s, "I_GateLever", Outcome.GateRefused, "wrong symbols");
+        Check(!s.gateOpen, "gate still closed");
+        // each dial opens the symbol picker (it does not cycle by repeated presses)
+        var pick = Rules.Use(s, "I_Dial0");
+        Check(pick.outcome == Outcome.ChooseSymbol && pick.index == 0 && pick.value == ExpeditionState.AncientMark && s.dials[0] == ExpeditionState.AncientMark, "dial opens picker, state unchanged");
+        Check(Rules.SetDial(s, 0, 3).outcome == Outcome.DialTurned && s.dials[0] == 3, "choose mountain on the left dial");
+        Check(Rules.SetDial(s, 0, 3).outcome == Outcome.None, "choosing the same symbol again does nothing");
+        Check(Rules.SetDial(s, 0, 4).outcome == Outcome.None && Rules.SetDial(s, 5, 1).outcome == Outcome.None, "ancient mark / bad dial rejected");
+        U(s, "I_GateLever", Outcome.GateRefused, "still wrong");
+        Check(Rules.SetDial(s, 0, 0).outcome == Outcome.DialTurned, "leaf");
+        Check(Rules.SetDial(s, 1, 1).outcome == Outcome.DialTurned, "water");
+        Check(Rules.SetDial(s, 2, 2).outcome == Outcome.DialTurned, "sun");
+        Check(Puzzle.GateCorrect(s), "dials show Lá Nước Mặt trời");
+        U(s, "I_GateLever", Outcome.GateOpened, "correct symbols");
+        Check(s.checkpoint == 1 && Rules.Prompt(s, "I_GateLever") == null, "gate opened, checkpoint 1");
+        Check(Rules.Prompt(s, "I_Dial0").StartsWith("·") && Rules.Use(s, "I_Dial0").outcome == Outcome.Locked, "dials show they are locked");
+        Check(Rules.SetDial(s, 0, 1).outcome == Outcome.None && Puzzle.GateCorrect(s), "dials cannot change after opening");
+        // mirrors turned while dark do not solve anything; the shutter then completes the puzzle
+        for (int i = 0; i < 5; i++) U(s, "I_Mirror0", Outcome.MirrorTurned, "mirror 0");
+        for (int i = 0; i < 3; i++) U(s, "I_Mirror1", Outcome.MirrorTurned, "mirror 1");
+        Check(!s.lightSolved, "no light without the shutter");
+        var sh = Rules.Use(s, "I_ShutterLever");
+        Check(sh.outcome == Outcome.ShutterOpened && sh.lightSolved && s.lightSolved && s.checkpoint == 2, "shutter completes the light puzzle");
+        U(s, "I_Note1", Outcome.PickedNote, "hall lectern");
+        U(s, "I_Valve", Outcome.HandleMissing, "valve without handle");
+        U(s, "I_Handle", Outcome.PickedHandle, "maintenance shelf");
+        U(s, "I_Note2", Outcome.PickedNote, "maintenance table");
+        U(s, "I_Valve", Outcome.HandleAttached, "attach handle");
+        var v = Rules.Use(s, "I_Valve");
+        Check(v.outcome == Outcome.ValveOpened && !v.waterConnected, "valve opens; initial channels spill");
+        // T0: 1 -> 3 (2 turns), T1: 0 -> 1, T2: 2 -> 1 (3 turns)
+        U(s, "I_Turn0", Outcome.TurntableTurned, "t0"); U(s, "I_Turn0", Outcome.TurntableTurned, "t0");
+        U(s, "I_Turn1", Outcome.TurntableTurned, "t1");
+        U(s, "I_Turn2", Outcome.TurntableTurned, "t2"); U(s, "I_Turn2", Outcome.TurntableTurned, "t2");
+        Check(!s.waterReachedWheel, "not yet connected");
+        var last = Rules.Use(s, "I_Turn2");
+        Check(last.waterConnected && s.waterReachedWheel && s.checkpoint == 3, "last turn connects the route");
+        Check(Rules.Use(s, "I_Turn1").outcome == Outcome.Locked && s.turns[1] == 1, "turntables lock once water flows");
+        Check(Rules.Use(s, "I_Mirror0").outcome == Outcome.Locked && s.mirrors[0] == Puzzle.MirrorSolution[0], "mirrors pinned after the light puzzle");
+        U(s, "I_MachineLever", Outcome.MachineMissingGears, "no gears");
+        U(s, "I_Socket0", Outcome.SocketEmpty, "socket without gears");
+        for (int i = 0; i < 3; i++) U(s, "I_Gear" + i, Outcome.PickedGear, "gear pickup");
+        U(s, "I_Socket0", Outcome.ChooseGear, "socket opens chooser");
+        Check(Rules.InstallGear(s, 0, 2).outcome == Outcome.GearWrong && !s.installed[2], "small gear rejected by large socket");
+        for (int i = 0; i < 3; i++) Check(Rules.InstallGear(s, i, i).outcome == Outcome.GearInstalled, "gear " + i + " installed");
+        Check(Rules.InstallGear(s, 1, 1).outcome == Outcome.None, "no double install");
+        Check(!Rules.Reachable(s, "I_FinalValve"), "sanctuary closed before machine");
+        U(s, "I_MachineLever", Outcome.MachineStarted, "machine");
+        Check(s.checkpoint == 4 && Rules.Reachable(s, "I_FinalValve"), "sanctuary open");
+        U(s, "I_FinalValve", Outcome.FinalValveTurned, "finale");
+        Check(s.finished && Puzzle.CurrentStage(s) == Puzzle.Stage.Done && s.PuzzlesSolved == 4 && s.NotesFound == 3, "game complete");
+        Check(s.Valid(), "final state valid");
+        var before = J(s);
+        StateMigration.Repair(s);
+        Check(before == J(s), "rules never leave a state that Repair would change (playthrough)");
+        // the alternative water route (straight piece turned the other way) survives a save/repair
+        var alt = ExpeditionState.NewGame();
+        alt.gateOpen = alt.shutterOpen = alt.lightSolved = alt.handle = alt.handleInstalled = alt.valveOpen = true;
+        alt.dials = (int[])Puzzle.GateSolution.Clone(); alt.mirrors = (int[])Puzzle.MirrorSolution.Clone();
+        alt.turns = new[] { 3, 3, 1 }; alt.waterReachedWheel = true; alt.checkpoint = 3;
+        StateMigration.Repair(alt);
+        Check(alt.turns.SequenceEqual(new[] { 3, 3, 1 }), "repair keeps the player's working route");
+    }
+
+    static void WrongOrder()
+    {
+        var s = ExpeditionState.NewGame();
+        Check(!Rules.Reachable(s, "I_Mirror0") && !Rules.Reachable(s, "I_Valve") && !Rules.Reachable(s, "I_FinalValve"), "inner areas closed at start");
+        // the gate can be solved by trying combinations even without the clue
+        Rules.SetDial(s, 0, 0); Rules.SetDial(s, 1, 1); Rules.SetDial(s, 2, 2);
+        Check(Rules.Use(s, "I_GateLever").outcome == Outcome.GateOpened, "brute-forced gate opens");
+        Check(!s.journal && !s.disc, "journal/disc are not handed out by opening the gate");
+        var before = J(s); StateMigration.Repair(s);
+        Check(before == J(s), "repair keeps journal/disc as they were");
+        Check(Rules.Use(s, "I_MachineLever").outcome == Outcome.MachineNoPower, "machine without water");
+        Check(Rules.Use(s, "I_Socket2").outcome == Outcome.SocketEmpty, "socket without gears");
+        Check(Rules.Use(s, "I_Nothing").outcome == Outcome.None && Rules.Prompt(s, "I_Nothing") == null, "unknown ids are inert");
+        Check(Rules.Use(s, "I_Dial0").outcome == Outcome.Locked, "dials locked after opening");
+    }
+
+    static void Monkey()
+    {
+        var rng = new Random(1234);
+        int runs = 0, finished = 0, violations = 0;
+        for (int run = 0; run < 1500; run++)
+        {
+            var s = ExpeditionState.NewGame();
+            for (int step = 0; step < 3000; step++)
+            {
+                int pick = rng.Next(Rules.AllInteractables.Length + 4);
+                if (pick >= Rules.AllInteractables.Length + 2) Rules.SetDial(s, rng.Next(3), rng.Next(4));
+                else if (pick == Rules.AllInteractables.Length) { if (s.disc) Rules.RecordClue(s, rng.Next(2) == 0); }
+                else if (pick == Rules.AllInteractables.Length + 1) { if (s.gateOpen) Rules.InstallGear(s, rng.Next(3), rng.Next(3)); }
+                else
+                {
+                    string id = Rules.AllInteractables[pick];
+                    if (!Rules.Reachable(s, id)) continue;
+                    // bias toward progress so many runs finish
+                    Rules.Use(s, id);
+                }
+                if (!s.Valid()) { violations++; break; }
+                var c = s.Clone();
+                StateMigration.Repair(c);
+                if (J(c) != J(s)) { violations++; Console.WriteLine("repair changed state at run " + run + ": " + J(s)); break; }
+                if (s.finished) { finished++; break; }
+            }
+            runs++;
+        }
+        Check(violations == 0, "random play: every state valid and repair-stable (" + runs + " runs, " + finished + " finished)");
+        Check(finished > 0, "random play can finish the game (" + finished + ")");
+    }
+}

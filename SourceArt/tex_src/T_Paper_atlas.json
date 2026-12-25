@@ -1,0 +1,112 @@
+{
+  "texture": "T_Paper_A.png",
+  "size": [
+    1024,
+    1024
+  ],
+  "uv_convention": "u0,v0,u1,v1 with v measured from the BOTTOM (Unity/Blender)",
+  "alpha": "sheet silhouette (use cutout ~0.5)",
+  "regions": {
+    "book_spread": {
+      "uv": [
+        0.0,
+        0.5625,
+        0.6875,
+        1.0
+      ],
+      "px_top_left": [
+        0,
+        0,
+        704,
+        448
+      ],
+      "note": "left page u in first half, right page in second half; gutter at the centre"
+    },
+    "journal_cover": {
+      "uv": [
+        0.6875,
+        0.5625,
+        1.0,
+        1.0
+      ],
+      "px_top_left": [
+        704,
+        0,
+        1024,
+        448
+      ],
+      "note": "front cover; spine band along the left 38 px"
+    },
+    "survey_map": {
+      "uv": [
+        0.0,
+        0.0,
+        0.5625,
+        0.5625
+      ],
+      "px_top_left": [
+        0,
+        448,
+        576,
+        1024
+      ],
+      "note": "folded 3x2 panels (crease lines at thirds / half)"
+    },
+    "note_1": {
+      "uv": [
+        0.5625,
+        0.28125,
+        0.78125,
+        0.5625
+      ],
+      "px_top_left": [
+        576,
+        448,
+        800,
+        736
+      ]
+    },
+    "note_2": {
+      "uv": [
+        0.78125,
+        0.28125,
+        1.0,
+        0.5625
+      ],
+      "px_top_left": [
+        800,
+        448,
+        1024,
+        736
+      ]
+    },
+    "note_3": {
+      "uv": [
+        0.5625,
+        0.0,
+        0.78125,
+        0.28125
+      ],
+      "px_top_left": [
+        576,
+        736,
+        800,
+        1024
+      ]
+    },
+    "parchment_card": {
+      "uv": [
+        0.78125,
+        0.0,
+        1.0,
+        0.28125
+      ],
+      "px_top_left": [
+        800,
+        736,
+        1024,
+        1024
+      ]
+    }
+  }
+}

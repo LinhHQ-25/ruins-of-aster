@@ -1,0 +1,597 @@
+{
+  "project": "Ruins of Aster / Bí mật khu di tích - UI kit (uGUI, legacy Text)",
+  "conventions": {
+    "border": "Unity spriteBorder order [left, bottom, right, top] in px; null = Simple sprite",
+    "pivot": "normalized [x, y], Unity convention (0,0 = bottom-left)",
+    "import": "Texture Type Sprite (2D and UI), Alpha Is Transparency on, sRGB on, no mip-maps for UI, Pixels Per Unit 100, Mesh Type Full Rect for sliced sprites",
+    "reference_resolution": "Canvas Scaler 1920x1080 (sprites are authored at 1:1 for it)",
+    "icons": "128x128 white on transparent, tint via Image.color (cream #F1E3C6, gold #E3B866, dark #102326)",
+    "fonts": "fonts/*.ttf (see fonts/FONTS.md, fonts/OFL.txt)"
+  },
+  "palette": {
+    "panel": "#0B2429",
+    "gold_line": "#C9A15A",
+    "text_cream": "#F1E3C6",
+    "text_muted": "#9DB3AD",
+    "text_gold": "#E3B866",
+    "text_dark": "#102326",
+    "button_gold_top": "#E9C077",
+    "button_gold_bottom": "#C38F3B",
+    "card": "#133A3F",
+    "card_edge": "#2C5A5C",
+    "success": "#3FA66B",
+    "paper": "#EBDDBE"
+  },
+  "sprites": [
+    {
+      "file": "sprites/ui_panel.png",
+      "size": [
+        128,
+        128
+      ],
+      "border": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Image Type Sliced. Rounded rect r=20, fill #0B2429 @92% with subtle vertical gradient + faint grain, 2 px gold #C9A15A line inset 4 px. 1 px transparent margin around the shape."
+    },
+    {
+      "file": "sprites/ui_panel_plain.png",
+      "size": [
+        128,
+        128
+      ],
+      "border": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Image Type Sliced. Rounded rect r=20, fill #0B2429 @92% with subtle vertical gradient + faint grain, no gold line. 1 px transparent margin around the shape."
+    },
+    {
+      "file": "sprites/ui_card.png",
+      "size": [
+        96,
+        96
+      ],
+      "border": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Sliced. Inner card #133A3F @90%, 1 px border #2C5A5C, r=12."
+    },
+    {
+      "file": "sprites/ui_slot.png",
+      "size": [
+        128,
+        128
+      ],
+      "border": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Sliced. Visible body inset 6 px on every side (padding holds the selected glow); ui_slot and ui_slot_selected share identical geometry so they swap 1:1 on one Image. Dark inset well with inner shadow under the top rim, 1 px #2F5B5D border."
+    },
+    {
+      "file": "sprites/ui_slot_selected.png",
+      "size": [
+        128,
+        128
+      ],
+      "border": [
+        24,
+        24,
+        24,
+        24
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Sliced. Visible body inset 6 px on every side (padding holds the selected glow); ui_slot and ui_slot_selected share identical geometry so they swap 1:1 on one Image. Selected: bright gold 2 px border #EBC87C + soft outer/inner glow."
+    },
+    {
+      "file": "sprites/ui_button_primary.png",
+      "size": [
+        160,
+        64
+      ],
+      "border": [
+        22,
+        22,
+        22,
+        22
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Sliced. Gold gradient #E9C077 -> #C38F3B, highlight line on top, darker bottom rim, r=14. Use dark text #102326."
+    },
+    {
+      "file": "sprites/ui_button_secondary.png",
+      "size": [
+        160,
+        64
+      ],
+      "border": [
+        22,
+        22,
+        22,
+        22
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Sliced. Teal #163C40 fill, 1.5 px gold #C9A15A border, r=14. Cream text #F1E3C6."
+    },
+    {
+      "file": "sprites/ui_button_ghost.png",
+      "size": [
+        160,
+        64
+      ],
+      "border": [
+        22,
+        22,
+        22,
+        22
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Sliced. Transparent fill, 1.5 px gold border only, r=14. Gold or cream text."
+    },
+    {
+      "file": "sprites/ui_tab.png",
+      "size": [
+        160,
+        64
+      ],
+      "border": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Sliced. Idle tab: #0E2C31 @72%, 1 px #2C5A5C border, r=10. Muted text #9DB3AD."
+    },
+    {
+      "file": "sprites/ui_tab_active.png",
+      "size": [
+        160,
+        64
+      ],
+      "border": [
+        20,
+        20,
+        20,
+        20
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Sliced. Active tab: lighter teal #1C4A50->#143B40, 1.5 px gold border, r=10."
+    },
+    {
+      "file": "sprites/ui_toast.png",
+      "size": [
+        160,
+        72
+      ],
+      "border": [
+        40,
+        36,
+        40,
+        36
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Sliced pill (r = half height). Top+bottom borders = full height, so it stays a pill at any width; keep the RectTransform height <= ~72 px (or scale) to keep ends round. Faint gold edge."
+    },
+    {
+      "file": "sprites/ui_objective.png",
+      "size": [
+        192,
+        96
+      ],
+      "border": [
+        24,
+        20,
+        16,
+        20
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Sliced. Objective card, dark teal @90%, faint gold edge, 4 px gold accent bar at x=7..11 (inside the left border, stretches vertically). Put the target icon + text right of x~24."
+    },
+    {
+      "file": "sprites/ui_paper.png",
+      "size": [
+        256,
+        256
+      ],
+      "border": [
+        48,
+        48,
+        48,
+        48
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Sliced. Cream parchment #EBDDBE, slightly irregular edges, aged rim inside the 48 px borders, faint fibres + mottling. Dark text #102326 / #3B2A1A on it."
+    },
+    {
+      "file": "sprites/ui_slider_track.png",
+      "size": [
+        64,
+        24
+      ],
+      "border": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Sliced pill. Dark inset track #031315 @78%, 1 px #2C5A5C rim. Borders = half height (zero-height centre row) so it stays a pill at any length."
+    },
+    {
+      "file": "sprites/ui_slider_fill.png",
+      "size": [
+        64,
+        24
+      ],
+      "border": [
+        12,
+        12,
+        12,
+        12
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Sliced pill. Gold fill #F4CD7C->#D29D48 with top highlight. Borders = half height (zero-height centre row) so it stays a pill at any length."
+    },
+    {
+      "file": "sprites/ui_progress_pip.png",
+      "size": [
+        32,
+        32
+      ],
+      "border": [
+        16,
+        16,
+        16,
+        16
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "White pip (r=11) with slightly darker rim; tint in Unity: gold #E3B866 = done, #9DB3AD @40% = pending. Borders 16 so it can also stretch into a pill segment."
+    },
+    {
+      "file": "sprites/ui_button_round.png",
+      "size": [
+        160,
+        160
+      ],
+      "border": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Simple. Circular teal button (disc r=73) with 3 px gold ring + faint soft shadow to r=80. Put a white icon on top at ~50-55% of its size, tinted cream #F1E3C6 (pause, hand, bag, ...)."
+    },
+    {
+      "file": "sprites/ui_joystick_base.png",
+      "size": [
+        320,
+        320
+      ],
+      "border": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Simple. Translucent dark disc (~30-44% alpha), soft cream ring at r=152, faint inner travel ring r=99 (knob travel radius), 4 cream chevrons at r=128."
+    },
+    {
+      "file": "sprites/ui_joystick_knob.png",
+      "size": [
+        140,
+        140
+      ],
+      "border": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Simple. Light translucent knob (r=62, ~50-62% alpha) with white 2.5 px rim and soft shadow."
+    },
+    {
+      "file": "sprites/ui_slider_handle.png",
+      "size": [
+        64,
+        64
+      ],
+      "border": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Simple. Cream disc r=22 (#FFF6E2->#E6D1A8) with 2.5 px gold rim, soft drop shadow."
+    },
+    {
+      "file": "sprites/ui_divider.png",
+      "size": [
+        512,
+        32
+      ],
+      "border": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Simple (Preserve Aspect or fixed height 32). 1.8 px gold line fading at both ends, small diamond + two dots in the middle."
+    },
+    {
+      "file": "sprites/ui_ornament_top.png",
+      "size": [
+        256,
+        96
+      ],
+      "border": null,
+      "pivot": [
+        0.5,
+        0.3542
+      ],
+      "notes": "Simple. Crest for the top edge of the results card: dark medallion (r=36) with gold ring and the ASTER emblem (8 petals in a ring), gold flourish line at y=62 px from top with scroll curls. Pivot sits on that line: anchor the pivot on the panel's gold border line (top-centre)."
+    },
+    {
+      "file": "sprites/ui_crosshair.png",
+      "size": [
+        32,
+        32
+      ],
+      "border": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Simple. Cream dot r=3.3 with faint dark outline + soft halo. Display at native 32 px (or 24)."
+    },
+    {
+      "file": "sprites/ui_scan_frame.png",
+      "size": [
+        512,
+        512
+      ],
+      "border": [
+        150,
+        150,
+        150,
+        150
+      ],
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Sliced (centre empty, uncheck Fill Center). Four white AR corner brackets, 10 px stroke, rounded caps and corners, faint soft shadow for bright backgrounds. Slicing keeps the brackets crisp at any aspect ratio."
+    },
+    {
+      "file": "sprites/ui_vignette.png",
+      "size": [
+        512,
+        512
+      ],
+      "border": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Simple, stretch to full screen. Radial transparent centre -> dark teal #081D21 (max ~88% in the corners), dithered against banding. Behind menus/pause."
+    },
+    {
+      "file": "sprites/ui_check_badge.png",
+      "size": [
+        64,
+        64
+      ],
+      "border": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Simple. Green #3FA66B disc (r=28) with light mint rim and white check, soft shadow. Toasts ('Cổng đã mở!'), 'Đã lưu'."
+    },
+    {
+      "file": "sprites/ui_glow.png",
+      "size": [
+        128,
+        128
+      ],
+      "border": null,
+      "pivot": [
+        0.5,
+        0.5
+      ],
+      "notes": "Simple. Soft radial gold #F2C873 glow (85% centre -> 0 at the edge). Behind selected items, pickups, the results crest; works with normal or additive UI material."
+    }
+  ],
+  "icons": [
+    {
+      "file": "icons/bag.png"
+    },
+    {
+      "file": "icons/journal.png"
+    },
+    {
+      "file": "icons/target.png"
+    },
+    {
+      "file": "icons/leaf.png"
+    },
+    {
+      "file": "icons/water.png"
+    },
+    {
+      "file": "icons/sun.png"
+    },
+    {
+      "file": "icons/mountain.png"
+    },
+    {
+      "file": "icons/mark_spiral.png"
+    },
+    {
+      "file": "icons/mark_eye.png"
+    },
+    {
+      "file": "icons/mark_dots.png"
+    },
+    {
+      "file": "icons/aster.png"
+    },
+    {
+      "file": "icons/hint.png"
+    },
+    {
+      "file": "icons/flashlight.png"
+    },
+    {
+      "file": "icons/pause.png"
+    },
+    {
+      "file": "icons/play.png"
+    },
+    {
+      "file": "icons/settings.png"
+    },
+    {
+      "file": "icons/hand.png"
+    },
+    {
+      "file": "icons/gear.png"
+    },
+    {
+      "file": "icons/check.png"
+    },
+    {
+      "file": "icons/close.png"
+    },
+    {
+      "file": "icons/back.png"
+    },
+    {
+      "file": "icons/next.png"
+    },
+    {
+      "file": "icons/camera.png"
+    },
+    {
+      "file": "icons/ar_card.png"
+    },
+    {
+      "file": "icons/zoom_in.png"
+    },
+    {
+      "file": "icons/zoom_out.png"
+    },
+    {
+      "file": "icons/rotate_left.png"
+    },
+    {
+      "file": "icons/rotate_right.png"
+    },
+    {
+      "file": "icons/flip.png"
+    },
+    {
+      "file": "icons/music.png"
+    },
+    {
+      "file": "icons/sound.png"
+    },
+    {
+      "file": "icons/sensitivity.png"
+    },
+    {
+      "file": "icons/clock.png"
+    },
+    {
+      "file": "icons/puzzle.png"
+    },
+    {
+      "file": "icons/scroll.png"
+    },
+    {
+      "file": "icons/map.png"
+    },
+    {
+      "file": "icons/info.png"
+    },
+    {
+      "file": "icons/lock.png"
+    },
+    {
+      "file": "icons/unlock.png"
+    },
+    {
+      "file": "icons/save.png"
+    },
+    {
+      "file": "icons/home.png"
+    },
+    {
+      "file": "icons/compass.png"
+    },
+    {
+      "file": "icons/valve.png"
+    },
+    {
+      "file": "icons/arrow_right.png"
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!21 &2100000
+Material:
+  serializedVersion: 8
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: M_Plaster
+  m_Shader: {fileID: 4800000, guid: 0cb7c32e4756cff9cc01e347be2e4f1e, type: 3}
+  m_Parent: {fileID: 0}
+  m_ModifiedSerializedProperties: 0
+  m_ValidKeywords: []
+  m_InvalidKeywords: []
+  m_LightmapFlags: 4
+  m_EnableInstancingVariants: 1
+  m_DoubleSidedGI: 0
+  m_CustomRenderQueue: -1
+  stringTagMap: {}
+  disabledShaderPasses: []
+  m_LockedProperties:
+  m_SavedProperties:
+    serializedVersion: 3
+    m_TexEnvs:
+    - _BumpMap:
+        m_Texture: {fileID: 2800000, guid: 654437f9b41555e59f8bd90dbe47a836, type: 3}
+        m_Scale: {x: 0.5, y: 0.5}
+        m_Offset: {x: 0, y: 0}
+    - _MainTex:
+        m_Texture: {fileID: 2800000, guid: 489fb7f0325263c14a087fc4046439cc, type: 3}
+        m_Scale: {x: 0.5, y: 0.5}
+        m_Offset: {x: 0, y: 0}
+    - _MossTex:
+        m_Texture: {fileID: 2800000, guid: ed8ef84a9362ed508e74aa6b3fc7e8b2, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _NoiseTex:
+        m_Texture: {fileID: 2800000, guid: f1d02b29cbdd3b2c0df318402db6e6bf, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _WeatherTex:
+        m_Texture: {fileID: 2800000, guid: 37bd4bac938ca67858a4f82c9ce877ea, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    m_Ints: []
+    m_Floats:
+    - _AOStrength: 0.9
+    - _BumpScale: 0.9
+    - _Desaturate: 0.14
+    - _EdgeLight: 0.3
+    - _Glow: 0
+    - _Grime: 0.55
+    - _MossAmount: 0.18
+    - _MossScale: 0.7
+    - _Smoothness: 0.12
+    - _TintVar: 0.1
+    - _WarmCool: 0.05
+    - _Weather: 0.75
+    - _WeatherScale: 0.33
+    m_Colors:
+    - _Color: {r: 1.0, g: 0.98, b: 0.95, a: 1}
+    - _GrimeColor: {r: 0.36, g: 0.33, b: 0.27, a: 1}
+    - _LichenColor: {r: 0.78, g: 0.74, b: 0.52, a: 1}
+    - _MossColor: {r: 0.55, g: 0.62, b: 0.33, a: 1}
+    - _StreakColor: {r: 0.42, g: 0.4, b: 0.36, a: 1}
+  m_BuildTextureStacks: []
+  m_AllowLocking: 1

@@ -1,48 +1,286 @@
-using UnityEngine;
+// Ruins of Aster — editor menu: project check, ARCore setup, Android build.
+// Nothing here runs automatically and nothing overwrites a working configuration silently:
+// "Kiểm tra dự án" only reports; "Sửa cấu hình thiếu" lists each change and asks before applying it.
+using System.Collections.Generic;
+using System.IO;
 using UnityEditor;
+using UnityEditor.Build.Reporting;
 using UnityEditor.SceneManagement;
-using UnityEngine.SceneManagement;
-using UnityEngine.Rendering;
-using UnityEngine.XR.ARSubsystems;
-using UnityEditor.XR.ARSubsystems;
-using UnityEngine.XR.Management;
 using UnityEditor.XR.Management;
 using UnityEditor.XR.Management.Metadata;
-using System.IO;
-namespace Aster.Editor {
-[InitializeOnLoad] public static class AsterProjectSetup {
- const string Main="Assets/Scenes/Main.unity";
- static AsterProjectSetup(){EditorApplication.delayCall+=FirstOpen;}
- static void FirstOpen(){if(EditorApplication.isCompiling||EditorApplication.isUpdating){EditorApplication.delayCall+=FirstOpen;return;}if(!File.Exists(Main)&&AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Art/World.fbx"))Prepare();}
- [MenuItem("Aster/Prepare project (preserves Main scene)")]
- public static void Prepare(){Directory.CreateDirectory("Assets/Scenes");Directory.CreateDirectory("Assets/Materials");Directory.CreateDirectory("Assets/XR");AssetDatabase.Refresh();
- PlayerSettings.companyName="Aster";PlayerSettings.productName="Bi Mat Khu Di Tich";PlayerSettings.SetApplicationIdentifier(UnityEditor.Build.NamedBuildTarget.Android,"vn.aster.ruins");PlayerSettings.defaultInterfaceOrientation=UIOrientation.LandscapeLeft;PlayerSettings.colorSpace=ColorSpace.Linear;PlayerSettings.Android.minSdkVersion=AndroidSdkVersions.AndroidApiLevel24;PlayerSettings.Android.targetArchitectures=AndroidArchitecture.ARM64;PlayerSettings.SetScriptingBackend(UnityEditor.Build.NamedBuildTarget.Android,ScriptingImplementation.IL2CPP);PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android,false);PlayerSettings.SetGraphicsAPIs(BuildTarget.Android,new[]{GraphicsDeviceType.OpenGLES3});PlayerSettings.defaultScreenWidth=1600;PlayerSettings.defaultScreenHeight=900;
- SetupAR();if(!File.Exists(Main))CreateScene();EditorBuildSettings.scenes=new[]{new EditorBuildSettingsScene(Main,true)};AssetDatabase.SaveAssets();Debug.Log("ASTER: project prepared. Open Assets/Scenes/Main.unity and press Play. Existing Main scene preserved.");}
- static void CreateScene(){var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Art/World.fbx");if(!prefab){Debug.LogError("World.fbx not found.");return;}var scene=EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);var world=(GameObject)PrefabUtility.InstantiatePrefab(prefab);world.name="World";PrefabUtility.UnpackPrefabInstance(world,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);
- ApplyMaterials(world);
- var game=new GameObject("Expedition").AddComponent<Expedition>();game.world=world.transform;var sun=new GameObject("Warm afternoon sun").AddComponent<Light>();sun.type=LightType.Directional;sun.color=new Color(1,.88f,.69f);sun.intensity=1.2f;sun.shadows=LightShadows.Soft;sun.transform.rotation=Quaternion.Euler(48,-35,0);RenderSettings.sun=sun;RenderSettings.ambientMode=AmbientMode.Trilight;RenderSettings.ambientSkyColor=new Color(.51f,.63f,.70f);RenderSettings.ambientEquatorColor=new Color(.40f,.46f,.41f);RenderSettings.ambientGroundColor=new Color(.26f,.25f,.18f);RenderSettings.fog=true;RenderSettings.fogMode=FogMode.Linear;RenderSettings.fogColor=new Color(.67f,.74f,.68f);RenderSettings.fogStartDistance=45;RenderSettings.fogEndDistance=115;
- var sky=new Material(Shader.Find("Skybox/Procedural"));sky.SetFloat("_AtmosphereThickness",.85f);sky.SetColor("_SkyTint",new Color(.60f,.72f,.78f));AssetDatabase.CreateAsset(sky,"Assets/Materials/AsterSky.mat");RenderSettings.skybox=sky;QualitySettings.antiAliasing=4;QualitySettings.shadowDistance=38;QualitySettings.vSyncCount=1;EditorSceneManager.SaveScene(scene,Main);}
- static void ApplyMaterials(GameObject world){
- var materials=new System.Collections.Generic.Dictionary<string,Material>();foreach(var renderer in world.GetComponentsInChildren<Renderer>(true)){var list=renderer.sharedMaterials;for(int i=0;i<list.Length;i++){var src=list[i];if(!src)continue;string name=src.name.Replace(" (Instance)","");if(!materials.TryGetValue(name,out var mat)){string path="Assets/Materials/"+name+".mat";mat=AssetDatabase.LoadAssetAtPath<Material>(path);if(!mat){mat=new Material(Shader.Find(name=="Water"?"Aster/Water":"Standard"));mat.name=name;mat.color=src.HasProperty("_Color")?src.color:new Color(.7f,.6f,.4f);if(mat.HasProperty("_Glossiness"))mat.SetFloat("_Glossiness",name.StartsWith("Gold")?.5f:.14f);if(mat.HasProperty("_Metallic"))mat.SetFloat("_Metallic",name.StartsWith("Gold")?.45f:0);if(name=="Flame"){mat.EnableKeyword("_EMISSION");mat.SetColor("_EmissionColor",new Color(1,.55f,.12f)*1.6f);}AssetDatabase.CreateAsset(mat,path);}Undo.RecordObject(mat,"Update Aster material");mat.color=src.HasProperty("_Color")?src.color:mat.color;if(name.StartsWith("KayKit_")){mat.mainTexture=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/Art/Textures/KayKit_dungeon_texture.png");mat.color=name=="KayKit_Stone"?new Color(1,.86f,.61f):new Color(.90f,.89f,.78f);}EditorUtility.SetDirty(mat);materials[name]=mat;}list[i]=mat;}renderer.sharedMaterials=list;}
- foreach(var r in world.GetComponentsInChildren<Renderer>()){bool moving=false;for(Transform t=r.transform;t&&t!=world.transform;t=t.parent)if(t.name.StartsWith("I_")||t.name.StartsWith("A_")){moving=true;break;}if(!moving)GameObjectUtility.SetStaticEditorFlags(r.gameObject,StaticEditorFlags.BatchingStatic);}
-}
- [MenuItem("Aster/Update artwork in current scene")]
- public static void UpdateArtwork(){
- if(EditorApplication.isPlaying){Debug.LogWarning("Stop Play mode before updating artwork.");return;}
- var game=Object.FindFirstObjectByType<Expedition>();if(!game||!game.world){Debug.LogError("Open Main scene first.");return;}
- var prefab=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Resources/Art/World.fbx");if(!prefab)return;Directory.CreateDirectory("Assets/Materials");
- var old=game.world;Undo.IncrementCurrentGroup();int group=Undo.GetCurrentGroup();Undo.SetCurrentGroupName("Update Aster artwork");
- var replacement=(GameObject)PrefabUtility.InstantiatePrefab(prefab);replacement.name="World";PrefabUtility.UnpackPrefabInstance(replacement,PrefabUnpackMode.Completely,InteractionMode.AutomatedAction);replacement.transform.SetPositionAndRotation(old.position,old.rotation);replacement.transform.localScale=old.localScale;ApplyMaterials(replacement);Undo.RegisterCreatedObjectUndo(replacement,"New artwork");
- Undo.RecordObject(game,"Connect artwork");Undo.RecordObject(old.gameObject,"Keep old artwork backup");old.gameObject.name="World_ArtworkBackup";old.gameObject.SetActive(false);game.world=replacement.transform;Undo.CollapseUndoOperations(group);EditorSceneManager.MarkSceneDirty(game.gameObject.scene);Debug.Log("ASTER: artwork updated. Old world kept inactive as World_ArtworkBackup. Save when satisfied. Undo restores scene references, not overwritten asset files.");
- }
- static void SetupAR(){var texture=AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/AR/DiscCard.png");var lib=AssetDatabase.LoadAssetAtPath<XRReferenceImageLibrary>("Assets/Resources/AR/DiscLibrary.asset");if(!lib&&texture){lib=ScriptableObject.CreateInstance<XRReferenceImageLibrary>();lib.Add();lib.SetName(0,"DiscCard");lib.SetTexture(0,texture,true);lib.SetSpecifySize(0,true);lib.SetSize(0,new Vector2(.15f,.15f));AssetDatabase.CreateAsset(lib,"Assets/Resources/AR/DiscLibrary.asset");}
- XRGeneralSettingsPerBuildTarget perTarget;if(!EditorBuildSettings.TryGetConfigObject(XRGeneralSettings.k_SettingsKey,out perTarget)){perTarget=ScriptableObject.CreateInstance<XRGeneralSettingsPerBuildTarget>();AssetDatabase.CreateAsset(perTarget,"Assets/XR/XRGeneralSettings.asset");EditorBuildSettings.AddConfigObject(XRGeneralSettings.k_SettingsKey,perTarget,true);}var settings=perTarget.SettingsForBuildTarget(BuildTargetGroup.Android);if(!settings){settings=ScriptableObject.CreateInstance<XRGeneralSettings>();settings.name="Android XR";AssetDatabase.AddObjectToAsset(settings,perTarget);perTarget.SetSettingsForBuildTarget(BuildTargetGroup.Android,settings);}if(!settings.Manager){var manager=ScriptableObject.CreateInstance<XRManagerSettings>();manager.name="Android XR Manager";AssetDatabase.AddObjectToAsset(manager,perTarget);settings.Manager=manager;}settings.InitManagerOnStart=true;XRPackageMetadataStore.AssignLoader(settings.Manager,"UnityEngine.XR.ARCore.ARCoreLoader",BuildTargetGroup.Android);EditorUtility.SetDirty(settings);EditorUtility.SetDirty(settings.Manager);EditorUtility.SetDirty(perTarget);}
- [MenuItem("Aster/Validate scene anchors")]
- public static void Validate(){var g=Object.FindFirstObjectByType<Expedition>();if(!g||!g.world){Debug.LogError("Open Main scene first.");return;}string[] names={"P_Spawn","P_Look","P_Courtyard","P_Water","P_End","P_Inspect","I_Disc","I_Journal","I_Flashlight","I_GateLever","I_Shutter","I_Handle","I_Valve","I_MachineLever","I_FinalValve","A_GateLeft","A_GateRight","A_FinalLeft","A_FinalRight","A_SideGate","A_Shutter","A_PoolWater","A_Waterwheel","P_Receiver"};var set=new System.Collections.Generic.HashSet<string>();foreach(var t in g.world.GetComponentsInChildren<Transform>(true))set.Add(t.name);int missing=0;foreach(string n in names)if(!set.Contains(n)){Debug.LogError("Missing: "+n);missing++;}foreach(string prefix in new[]{"I_Ring","I_Channel","I_Gear","I_Socket","A_Gear","I_Note"})for(int i=0;i<3;i++)if(!set.Contains(prefix+i)){Debug.LogError("Missing: "+prefix+i);missing++;}for(int i=0;i<2;i++)if(!set.Contains("I_Mirror"+i))missing++;Debug.Log("ASTER anchor validation: "+missing+" missing.");}
-}
-public class AsterImport:AssetPostprocessor {
- void OnPreprocessModel(){if(!assetPath.StartsWith("Assets/Resources/Art/"))return;var m=(ModelImporter)assetImporter;m.importAnimation=false;m.importCameras=false;m.importLights=false;m.globalScale=1;m.importNormals=ModelImporterNormals.Import;m.materialImportMode=ModelImporterMaterialImportMode.ImportStandard;}
- void OnPreprocessAudio(){if(!assetPath.StartsWith("Assets/Resources/Audio/"))return;var a=(AudioImporter)assetImporter;var s=a.defaultSampleSettings;s.compressionFormat=AudioCompressionFormat.Vorbis;s.quality=.7f;s.loadType=assetPath.Contains("exploration")||assetPath.Contains("forest")||assetPath.Contains("ending")?AudioClipLoadType.Streaming:AudioClipLoadType.DecompressOnLoad;a.defaultSampleSettings=s;}
- void OnPreprocessTexture(){if(assetPath.StartsWith("Assets/Resources/Nature/")){var nature=(TextureImporter)assetImporter;nature.maxTextureSize=1024;nature.mipmapEnabled=true;if(assetPath.Contains("_Normal"))nature.textureType=TextureImporterType.NormalMap;return;}if(!assetPath.Contains("DiscCard"))return;var t=(TextureImporter)assetImporter;t.isReadable=true;t.mipmapEnabled=false;t.textureCompression=TextureImporterCompression.Uncompressed;t.maxTextureSize=1024;}
-}
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.XR.Management;
+
+namespace Aster.EditorTools
+{
+    public static class AsterProjectSetup
+    {
+        const string MainScene = "Assets/Scenes/Main.unity";
+        const string WorldPath = "Assets/Resources/Art/World.fbx";
+
+        static readonly string[] RequiredNodes =
+        {
+            "P_Spawn", "P_SpawnLook", "P_Menu", "P_MenuLook", "P_EndCam", "P_EndLook", "P_Skylight", "P_ReceiverTarget",
+            "P_ForestStart", "P_ForestStartLook", "P_DeskCam", "P_DeskCenter", "P_DeskTray", "P_DeskStele", "P_DeskDoor", "P_DeskLantern",
+            "AX_O", "AX_X", "AX_Y", "AX_Z", "I_Journal", "I_Flashlight", "I_RubKit", "I_Disc", "I_GateLever", "I_ShutterLever", "I_Valve", "I_Handle",
+            "I_MachineLever", "I_Diorama", "I_Drawer", "I_SkyAr", "I_TabletDoor", "I_TabletCrate", "I_DigSite", "I_Stele", "I_StarSluice", "I_ForestSluice",
+            "I_Recorder", "I_Bedroll", "I_Backpack", "I_StarRule", "I_FallGate", "I_Shortcut", "A_GateDoorL", "A_GateDoorR", "A_Shutter",
+            "A_Wheel", "A_LineShaft", "A_Banjo", "A_BanjoCarriage", "W_Pool", "W_Basin", "W_Reservoir", "W_StarBasin",
+            "ZONE_Hall", "ZONE_Cistern", "ZONE_Forest", "TRIG_SteleRoom", "TRIG_Camp", "G_RubBoard", "G_SteleBack"
+        };
+
+        static readonly string[] RequiredFx =
+        {
+            "GlyphCarved", "GlyphBronze", "GlyphPaper", "GlyphUv", "GlyphMoon", "GlyphShadow", "Paint", "Firefly", "TorchLens", "TorchBeam",
+            "StarGlow", "MoonRay", "Ghost", "SkyDome", "Soil", "Reticle"
+        };
+
+        [MenuItem("Aster/Kiểm tra dự án (chỉ báo cáo)")]
+        public static void Validate()
+        {
+            var issues = new List<string>();
+            var info = new List<string>();
+            var world = AssetDatabase.LoadAssetAtPath<GameObject>(WorldPath);
+            if (world == null) issues.Add("Thiếu " + WorldPath);
+            else
+            {
+                var names = new HashSet<string>();
+                foreach (var t in world.GetComponentsInChildren<Transform>(true)) names.Add(t.name);
+                foreach (string n in RequiredNodes) if (!names.Contains(n)) issues.Add("World.fbx thiếu node " + n);
+                foreach (string p in new[] { "I_Dial", "I_Mirror", "I_FinalValve", "I_DawnMirror", "A_DialDrum" })
+                    for (int i = 0; i < 3; i++) if (!names.Contains(p + i)) issues.Add("World.fbx thiếu node " + p + i);
+                for (int i = 0; i < 4; i++) foreach (string p in new[] { "I_Socket", "I_Eye" }) if (!names.Contains(p + i)) issues.Add("World.fbx thiếu node " + p + i);
+                for (int i = 0; i < 5; i++) foreach (string p in new[] { "I_Turn", "I_Lumen" }) if (!names.Contains(p + i)) issues.Add("World.fbx thiếu node " + p + i);
+                for (int i = 0; i < 6; i++) if (!names.Contains("I_Gear" + i)) issues.Add("World.fbx thiếu node I_Gear" + i);
+                for (int i = 0; i < 8; i++) if (!names.Contains("I_Ring" + i)) issues.Add("World.fbx thiếu node I_Ring" + i);
+                int missingMat = 0;
+                foreach (var r in world.GetComponentsInChildren<Renderer>(true))
+                    foreach (var m in r.sharedMaterials)
+                        if (m == null || m.name.StartsWith("Default") || m.shader == null || m.shader.name == "Standard") missingMat++;
+                if (missingMat > 0) issues.Add(missingMat + " ô vật liệu của World.fbx chưa trỏ tới Assets/Materials/M_*.mat (kiểm tra Materials remap trong Inspector của World.fbx).");
+                info.Add("World.fbx: " + names.Count + " node.");
+            }
+            if (AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Resources/Art/WorldManifest.json") == null) issues.Add("Thiếu Resources/Art/WorldManifest.json");
+            foreach (string fx in RequiredFx)
+                if (AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/FX/" + fx + ".mat") == null) issues.Add("Thiếu vật liệu Resources/FX/" + fx + ".mat");
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/FX/T_Glyphs_A.png") == null) issues.Add("Thiếu atlas chữ Aster Resources/FX/T_Glyphs_A.png");
+            if (AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Resources/UI/Map/MapSurface.png") == null) issues.Add("Thiếu bản đồ Resources/UI/Map/MapSurface.png");
+            int clips = AssetDatabase.FindAssets("t:AudioClip", new[] { "Assets/Resources/Audio" }).Length;
+            info.Add("Âm thanh: " + clips + " clip.");
+            if (clips < 100) issues.Add("Thiếu clip âm thanh (" + clips + " < 100).");
+            bool inBuild = false;
+            foreach (var s in EditorBuildSettings.scenes) if (s.path == MainScene && s.enabled) inBuild = true;
+            if (!inBuild) issues.Add("Main.unity chưa nằm trong Build Settings.");
+            if (PlayerSettings.colorSpace != ColorSpace.Linear) issues.Add("Color space không phải Linear (shader và vật liệu được chỉnh cho Linear).");
+            var apis = PlayerSettings.GetGraphicsAPIs(BuildTarget.Android);
+            info.Add("Android graphics API: " + string.Join(", ", apis));
+            XRGeneralSettingsPerBuildTarget perTarget;
+            if (!EditorBuildSettings.TryGetConfigObject(XRGeneralSettings.k_SettingsKey, out perTarget) || perTarget.SettingsForBuildTarget(BuildTargetGroup.Android) == null)
+                issues.Add("Chưa cấu hình XR Plug-in Management cho Android (ARCore).");
+            else
+            {
+                var mgr = perTarget.SettingsForBuildTarget(BuildTargetGroup.Android).Manager;
+                bool arcore = false;
+                if (mgr != null) foreach (var l in mgr.activeLoaders) if (l != null && l.GetType().Name.Contains("ARCore")) arcore = true;
+                if (!arcore) issues.Add("ARCore loader chưa bật cho Android.");
+            }
+            var scene = EditorSceneManager.GetActiveScene();
+            if (scene.path == MainScene)
+            {
+                int listeners = Object.FindObjectsByType<AudioListener>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length;
+                if (listeners > 0) issues.Add("Scene có sẵn " + listeners + " AudioListener — trò chơi tự tạo đúng một listener khi chạy, hãy xóa các listener trong scene.");
+                if (Object.FindFirstObjectByType<Expedition>() == null) issues.Add("Main.unity không có component Expedition.");
+            }
+            string report = "ASTER kiểm tra dự án\n" + string.Join("\n", info) + "\n" + (issues.Count == 0 ? "Không phát hiện vấn đề." : issues.Count + " vấn đề:\n- " + string.Join("\n- ", issues));
+            if (issues.Count == 0) Debug.Log(report); else Debug.LogWarning(report);
+            EditorUtility.DisplayDialog("Ruins of Aster", issues.Count == 0 ? "Không phát hiện vấn đề.\n\n" + string.Join("\n", info) : issues.Count + " vấn đề — xem Console để biết chi tiết.", "OK");
+        }
+
+        [MenuItem("Aster/Sửa cấu hình còn thiếu (hỏi trước khi đổi)")]
+        public static void FixMissing()
+        {
+            var changes = new List<string>();
+            bool inBuild = false;
+            foreach (var s in EditorBuildSettings.scenes) if (s.path == MainScene && s.enabled) inBuild = true;
+            if (!inBuild) changes.Add("Thêm Main.unity vào Build Settings");
+            XRGeneralSettingsPerBuildTarget perTarget;
+            bool xrOk = EditorBuildSettings.TryGetConfigObject(XRGeneralSettings.k_SettingsKey, out perTarget) && perTarget.SettingsForBuildTarget(BuildTargetGroup.Android) != null;
+            if (!xrOk) changes.Add("Bật ARCore trong XR Plug-in Management (Android)");
+            if (changes.Count == 0)
+            {
+                EditorUtility.DisplayDialog("Ruins of Aster", "Cấu hình đã đầy đủ — không cần thay đổi.", "OK");
+                return;
+            }
+            if (!EditorUtility.DisplayDialog("Ruins of Aster", "Sẽ thực hiện:\n- " + string.Join("\n- ", changes), "Áp dụng", "Hủy")) return;
+            if (!inBuild)
+            {
+                var list = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+                list.Insert(0, new EditorBuildSettingsScene(MainScene, true));
+                EditorBuildSettings.scenes = list.ToArray();
+            }
+            if (!xrOk) SetupArCore();
+            AssetDatabase.SaveAssets();
+            Debug.Log("ASTER: đã áp dụng " + changes.Count + " thay đổi: " + string.Join("; ", changes));
+        }
+
+        static void SetupArCore()
+        {
+            XRGeneralSettingsPerBuildTarget perTarget;
+            if (!EditorBuildSettings.TryGetConfigObject(XRGeneralSettings.k_SettingsKey, out perTarget))
+            {
+                Directory.CreateDirectory("Assets/XR");
+                perTarget = ScriptableObject.CreateInstance<XRGeneralSettingsPerBuildTarget>();
+                AssetDatabase.CreateAsset(perTarget, "Assets/XR/XRGeneralSettings.asset");
+                EditorBuildSettings.AddConfigObject(XRGeneralSettings.k_SettingsKey, perTarget, true);
+            }
+            var settings = perTarget.SettingsForBuildTarget(BuildTargetGroup.Android);
+            if (settings == null)
+            {
+                settings = ScriptableObject.CreateInstance<XRGeneralSettings>();
+                settings.name = "Android Settings";
+                AssetDatabase.AddObjectToAsset(settings, perTarget);
+                perTarget.SetSettingsForBuildTarget(BuildTargetGroup.Android, settings);
+            }
+            if (settings.Manager == null)
+            {
+                var manager = ScriptableObject.CreateInstance<XRManagerSettings>();
+                manager.name = "Android Providers";
+                AssetDatabase.AddObjectToAsset(manager, perTarget);
+                settings.Manager = manager;
+            }
+            settings.InitManagerOnStart = true;
+            XRPackageMetadataStore.AssignLoader(settings.Manager, "UnityEngine.XR.ARCore.ARCoreLoader", BuildTargetGroup.Android);
+            EditorUtility.SetDirty(settings);
+            EditorUtility.SetDirty(perTarget);
+        }
+
+        [MenuItem("Aster/Build Android APK")]
+        public static void BuildAndroid()
+        {
+            if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android &&
+                !EditorUtility.DisplayDialog("Ruins of Aster", "Build target hiện tại không phải Android. Unity sẽ chuyển sang Android (có thể mất vài phút). Tiếp tục?", "Tiếp tục", "Hủy"))
+                return;
+            Directory.CreateDirectory("Builds");
+            var opts = new BuildPlayerOptions
+            {
+                scenes = new[] { MainScene },
+                locationPathName = "Builds/RuinsOfAster.apk",
+                target = BuildTarget.Android,
+                options = BuildOptions.None
+            };
+            var report = BuildPipeline.BuildPlayer(opts);
+            var sum = report.summary;
+            string msg = sum.result == BuildResult.Succeeded
+                ? "Build thành công: Builds/RuinsOfAster.apk (" + (sum.totalSize / (1024 * 1024)) + " MB, " + sum.totalTime.TotalSeconds.ToString("0") + " s)"
+                : "Build thất bại: " + sum.totalErrors + " lỗi — xem Console.";
+            Debug.Log("ASTER: " + msg);
+            EditorUtility.DisplayDialog("Ruins of Aster", msg, "OK");
+        }
+
+        /// <summary>Everything to hand in, in one go, into the NopBai folder beside Assets: the Windows build, the Assets
+        /// as a .unitypackage, then the Android APK (built last: it switches the build target). Asks nothing on the way;
+        /// writes NopBai/ketqua_dong_goi.txt and shows one dialog at the end.</summary>
+        [MenuItem("Aster/Đóng gói nộp bài (Windows + APK + unitypackage)")]
+        public static void PackForSubmission()
+        {
+            const string Dir = "NopBai";
+            Directory.CreateDirectory(Dir);
+            var log = new System.Text.StringBuilder();
+            log.AppendLine("Ruins of Aster · đóng gói nộp bài · " + System.DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"));
+            System.Func<BuildTarget, string, string> build = (target, path) =>
+            {
+                var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { MainScene }, locationPathName = path, target = target, options = BuildOptions.None });
+                var sm = r.summary;
+                return sm.result == BuildResult.Succeeded
+                    ? "ĐẠT · " + path + " · " + (sm.totalSize / (1024 * 1024)) + " MB · " + sm.totalTime.TotalSeconds.ToString("0") + " s"
+                    : "LỖI · " + path + " · " + sm.totalErrors + " lỗi (xem Console)";
+            };
+            if (Directory.Exists(Dir + "/Windows")) Directory.Delete(Dir + "/Windows", true);
+            log.AppendLine("Windows 64-bit: " + build(BuildTarget.StandaloneWindows64, Dir + "/Windows/RuinsOfAster.exe"));
+            File.WriteAllText(Dir + "/ketqua_dong_goi.txt", log.ToString());
+            string pkg = Dir + "/RuinsOfAster_Source.unitypackage";
+            AssetDatabase.ExportPackage("Assets", pkg, ExportPackageOptions.Recurse);
+            log.AppendLine("unitypackage: " + (File.Exists(pkg) ? "ĐẠT · " + pkg + " · " + (new FileInfo(pkg).Length / (1024 * 1024)) + " MB" : "LỖI · không tạo được " + pkg));
+            File.WriteAllText(Dir + "/ketqua_dong_goi.txt", log.ToString());
+            log.AppendLine("Android APK: " + build(BuildTarget.Android, Dir + "/RuinsOfAster.apk"));
+            if (File.Exists(Dir + "/RuinsOfAster.apk")) { Directory.CreateDirectory("Builds"); File.Copy(Dir + "/RuinsOfAster.apk", "Builds/RuinsOfAster.apk", true); }
+            log.AppendLine("XONG.");
+            File.WriteAllText(Dir + "/ketqua_dong_goi.txt", log.ToString());
+            Debug.Log("ASTER: " + log);
+            EditorUtility.DisplayDialog("Ruins of Aster", log.ToString(), "OK");
+        }
+
+        /// <summary>Zips what PackForSubmission built: NopBai/Windows → RuinsOfAster_Windows.zip, and the project's source
+        /// (Assets, Packages, ProjectSettings, SourceArt, Docs, the three .md files; no Library) → RuinsOfAster_Project.zip.</summary>
+        [MenuItem("Aster/Nén các file nộp bài (zip)")]
+        public static void ZipSubmission()
+        {
+            const string Dir = "NopBai";
+            Directory.CreateDirectory(Dir);
+            foreach (var junk in new[] { Dir + "/RuinsOfAster_Project.zip.progress", Dir + "/zip_log.txt" })
+                if (File.Exists(junk)) File.Delete(junk);
+            var log = new System.Text.StringBuilder();
+            try
+            {
+                EditorUtility.DisplayProgressBar("Ruins of Aster", "Nén bản Windows…", 0.1f);
+                string win = Dir + "/RuinsOfAster_Windows.zip";
+                if (File.Exists(win)) File.Delete(win);
+                if (Directory.Exists(Dir + "/Windows"))
+                {
+                    using (var wz = System.IO.Compression.ZipFile.Open(win, System.IO.Compression.ZipArchiveMode.Create))
+                        foreach (string f in Directory.GetFiles(Dir + "/Windows", "*", SearchOption.AllDirectories))
+                        {
+                            string rel = f.Substring(Dir.Length + 1).Replace('\\', '/');
+                            if (rel.Contains("_DoNotShip")) continue;      // Burst debug symbols: not part of the game
+                            System.IO.Compression.ZipFileExtensions.CreateEntryFromFile(wz, f, "RuinsOfAster_" + rel, System.IO.Compression.CompressionLevel.Optimal);
+                        }
+                    log.AppendLine("ĐẠT · " + win + " · " + (new FileInfo(win).Length / (1024 * 1024)) + " MB");
+                }
+                else log.AppendLine("Chưa có NopBai/Windows — chạy Aster › Đóng gói nộp bài trước.");
+                string proj = Dir + "/RuinsOfAster_Project.zip";
+                if (File.Exists(proj)) File.Delete(proj);
+                using (var zip = System.IO.Compression.ZipFile.Open(proj, System.IO.Compression.ZipArchiveMode.Create))
+                {
+                    var items = new List<string>();
+                    foreach (string d in new[] { "Assets", "Packages", "ProjectSettings", "SourceArt", "Docs" })
+                        if (Directory.Exists(d))
+                            foreach (string f in Directory.GetFiles(d, "*", SearchOption.AllDirectories))
+                                if (!f.Replace('\\', '/').Contains("/__pycache__/")) items.Add(f);
+                    foreach (string f in new[] { "README.md", "CHANGELOG.md", "CREDITS.md" }) if (File.Exists(f)) items.Add(f);
+                    for (int i = 0; i < items.Count; i++)
+                    {
+                        if (i % 50 == 0) EditorUtility.DisplayProgressBar("Ruins of Aster", "Nén project… " + i + "/" + items.Count, 0.2f + 0.8f * i / items.Count);
+                        string f = items[i], low = f.ToLowerInvariant();
+                        bool packed = low.EndsWith(".fbx") || low.EndsWith(".png") || low.EndsWith(".jpg") || low.EndsWith(".ogg") || low.EndsWith(".onnx");
+                        System.IO.Compression.ZipFileExtensions.CreateEntryFromFile(zip, f, "RuinsOfAster/" + f.Replace('\\', '/'),
+                            packed ? System.IO.Compression.CompressionLevel.NoCompression : System.IO.Compression.CompressionLevel.Optimal);
+                    }
+                    log.AppendLine("ĐẠT · " + proj + " · " + items.Count + " file");
+                }
+                log.AppendLine("  (" + (new FileInfo(proj).Length / (1024 * 1024)) + " MB)");
+            }
+            catch (System.Exception e) { log.AppendLine("LỖI: " + e.Message); }
+            finally { EditorUtility.ClearProgressBar(); }
+            File.AppendAllText(Dir + "/ketqua_dong_goi.txt", "\nNén zip:\n" + log);
+            Debug.Log("ASTER: " + log);
+            EditorUtility.DisplayDialog("Ruins of Aster", log.ToString(), "OK");
+        }
+
+        [MenuItem("Aster/Mở thư mục lưu tiến trình")]
+        public static void OpenSaveFolder()
+        {
+            EditorUtility.RevealInFinder(Application.persistentDataPath);
+        }
+
+        [MenuItem("Aster/Xóa tiến trình đã lưu")]
+        public static void DeleteSave()
+        {
+            if (EditorUtility.DisplayDialog("Ruins of Aster", "Xóa tiến trình đã lưu trên máy này?", "Xóa", "Hủy"))
+            {
+                SaveSystem.Delete();
+                Debug.Log("ASTER: đã xóa tiến trình đã lưu.");
+            }
+        }
+    }
 }

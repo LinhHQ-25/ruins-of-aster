@@ -1,0 +1,243 @@
+{
+  "texture": "T_Carved_A/N/H/M.png",
+  "size": [
+    2048,
+    2048
+  ],
+  "grid": [
+    4,
+    4
+  ],
+  "cell_px": 512,
+  "uv_convention": "u0,v0,u1,v1 with v measured from the BOTTOM (Unity/Blender)",
+  "height_convention": "T_Carved_H: 0.5 = surface, lower = carved groove, higher = raised relief",
+  "cells": {
+    "leaf": {
+      "index": 0,
+      "uv": [
+        0.0,
+        0.75,
+        0.25,
+        1.0
+      ]
+    },
+    "water": {
+      "index": 1,
+      "uv": [
+        0.25,
+        0.75,
+        0.5,
+        1.0
+      ]
+    },
+    "sun": {
+      "index": 2,
+      "uv": [
+        0.5,
+        0.75,
+        0.75,
+        1.0
+      ]
+    },
+    "mountain": {
+      "index": 3,
+      "uv": [
+        0.75,
+        0.75,
+        1.0,
+        1.0
+      ]
+    },
+    "mark_spiral": {
+      "index": 4,
+      "uv": [
+        0.0,
+        0.5,
+        0.25,
+        0.75
+      ]
+    },
+    "mark_eye": {
+      "index": 5,
+      "uv": [
+        0.25,
+        0.5,
+        0.5,
+        0.75
+      ]
+    },
+    "mark_dots": {
+      "index": 6,
+      "uv": [
+        0.5,
+        0.5,
+        0.75,
+        0.75
+      ]
+    },
+    "aster": {
+      "index": 7,
+      "uv": [
+        0.75,
+        0.5,
+        1.0,
+        0.75
+      ]
+    },
+    "disc_front": {
+      "index": 8,
+      "uv": [
+        0.0,
+        0.25,
+        0.25,
+        0.5
+      ]
+    },
+    "disc_back": {
+      "index": 9,
+      "uv": [
+        0.25,
+        0.25,
+        0.5,
+        0.5
+      ]
+    },
+    "sun_lock": {
+      "index": 10,
+      "uv": [
+        0.5,
+        0.25,
+        0.75,
+        0.5
+      ]
+    },
+    "gear_socket_marks": {
+      "index": 11,
+      "uv": [
+        0.75,
+        0.25,
+        1.0,
+        0.5
+      ],
+      "sub": {
+        "size_mark_small": [
+          0.77734375,
+          0.421875,
+          0.81640625,
+          0.4609375
+        ],
+        "size_mark_medium": [
+          0.841796875,
+          0.40234375,
+          0.908203125,
+          0.46875
+        ],
+        "size_mark_large": [
+          0.9052734375,
+          0.3994140625,
+          0.9853515625,
+          0.4716796875
+        ],
+        "tick_ruler": [
+          0.7646484375,
+          0.34765625,
+          0.9853515625,
+          0.3828125
+        ],
+        "tick_ring": [
+          0.7734375,
+          0.2578125,
+          0.86328125,
+          0.34765625
+        ],
+        "dot_counts": [
+          0.896484375,
+          0.275390625,
+          0.955078125,
+          0.3388671875
+        ]
+      }
+    },
+    "border_meander": {
+      "index": 12,
+      "uv": [
+        0.0,
+        0.0,
+        0.25,
+        0.25
+      ],
+      "bands": {
+        "top": [
+          0.0,
+          0.125,
+          0.25,
+          0.25
+        ],
+        "bottom": [
+          0.0,
+          0.0,
+          0.25,
+          0.125
+        ]
+      },
+      "note": "each band repeats horizontally with a period of 1/4 of the cell width"
+    },
+    "border_scroll": {
+      "index": 13,
+      "uv": [
+        0.25,
+        0.0,
+        0.5,
+        0.25
+      ],
+      "bands": {
+        "top": [
+          0.25,
+          0.125,
+          0.5,
+          0.25
+        ],
+        "bottom": [
+          0.25,
+          0.0,
+          0.5,
+          0.125
+        ]
+      },
+      "note": "each band repeats horizontally with a period of 1/4 of the cell width"
+    },
+    "border_vine": {
+      "index": 14,
+      "uv": [
+        0.5,
+        0.0,
+        0.75,
+        0.25
+      ],
+      "bands": {
+        "top": [
+          0.5,
+          0.125,
+          0.75,
+          0.25
+        ],
+        "bottom": [
+          0.5,
+          0.0,
+          0.75,
+          0.125
+        ]
+      },
+      "note": "each band repeats horizontally with a period of 1/4 of the cell width"
+    },
+    "sun_moon_lock": {
+      "index": 15,
+      "uv": [
+        0.75,
+        0.0,
+        1.0,
+        0.25
+      ]
+    }
+  }
+}
